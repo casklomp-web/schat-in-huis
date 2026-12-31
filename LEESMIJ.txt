@@ -8,6 +8,6 @@ Als losse app op je iPhone
 
 Teksten staan in teksten.js, thema's in themas.js.
 Foto's blijven op de telefoon. Verwijder je de app van je beginscherm, dan zijn ze weg.
-Nieuwe versie: vervang de bestanden en verhoog het nummer bovenaan in sw.js.
+Nieuwe versie: vervang de bestanden en verhoog het nummer bovenaan in sw.js en achter ?v= in index.html.
 
 Fotoherkenning: MobileNetV2 (Apache-licentie 2.0), draait op de telefoon zelf.
