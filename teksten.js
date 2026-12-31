@@ -1,5 +1,6 @@
 /* Alle teksten van het spel. Hier kun je raadsels, verhaaltjes en opdrachten aanpassen. */
 window.TEKST = {
+ "figuur": {"piraten": ["Kapitein Krabbel", "Ahoi! Ik ben kapitein Krabbel. Ik ben mijn schat kwijt. Zoek je met me mee?"], "dino": ["Dinke", "Hallo! Ik ben Dinke de dino. Ik heb iets verstopt. Kun jij het vinden?"], "ruimte": ["Bliep", "Bliep bliep! Ik ben robot Bliep. Help je mij de schat zoeken?"], "ridders": ["Vonkje", "Hoi! Ik ben Vonkje, de kleinste draak van het kasteel. Ga je mee zoeken?"], "eenhoorn": ["Glimmer", "Hoi, ik ben Glimmer! Ik ben mijn schat kwijt. Help je mij?"], "onderwater": ["Okkie", "Blub! Ik ben Okkie de octopus. Geef me een hand. Of acht."], "jungle": ["Lowie", "Grrr! Ik ben Lowie de leeuw. Ik ben een beetje lui. Zoek jij voor mij?"], "spook": ["Boetje", "Boe! O, sorry. Ik ben Boetje het spook. Durf jij met me mee?"], "detective": ["Snuf", "Snuf, snuf! Ik ben speurhond Snuf. Ik ruik een schat. Jij ook?"], "helden": ["Super Saar", "Daar ben ik! Ik ben Super Saar. Samen vinden we de schat."], "bouw": ["Bas", "Helm op! Ik ben Bas van de bouw. Zullen we de schat gaan zoeken?"], "voetbal": ["Stuiter", "Boing! Ik ben Stuiter de voetbal. De wedstrijd begint. Doe je mee?"]},
  "raadsels": {
   "koelkast": [
    "Mijn licht gaat aan als jij me opendoet.",
