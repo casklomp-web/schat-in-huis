@@ -155,6 +155,7 @@ const S = {
       `<h1>Een speurtocht door jullie eigen huis</h1>
       ${s ? `<button class="balk" data-a="hervat">Verder met ${esc(s.naam)}, raadsel ${Math.min(st.spel.i + 1, s.plekken.length)}${I.verder}</button>` : ''}
       <div class="posters">${st.tochten.map(poster).join('')}${poster(VB)}</div>
+      <button class="link" data-a="uitleg">Hoe werkt het?</button>
       ${bewaard ? '' : '<p class="fout">Deze browser bewaart niets. Je speurtocht verdwijnt als je de app sluit.</p>'}
       ${isIOS && !alsApp && !ingebed ? '<button class="link" data-a="installeer">Zet de app op je beginscherm</button>' : ''}`, knop('nieuw', 'Maak een speurtocht'));
   },
@@ -213,6 +214,22 @@ function album(t, s, tekst, onder, a, kop) {
   return scherm('36%', thema(t.thema).wereld(1.2), '', `<h1>${kop}</h1>${tekst}<div class="totaal">${ster()}${n} van ${m}</div><p class="wie">${r > .85 ? 'Meesterspeurders' : r > .55 ? 'Topspeurders' : 'Doorzetters'}</p><div class="namen">${[t.naam].concat(t.kids).map(k => `<b>${esc(k)}</b>`).join('')}</div>
     <div class="album">${t.plekken.map((p, i) => { const f = foto.get(kidK(t, i)); return `<div class="polaroid"><div ${f ? `style="${bg(f.url)}"` : ''}>${f ? '' : icoon(p)}</div>${esc(naam(p))}${s[i] ? rijSter(s[i]).replace(/ class="plop"/g, '') : ''}</div>`; }).join('')}</div>${onder ? `<p class="wie">${onder}</p>` : ''}`, knop(a, 'Klaar'), 'mdn lang');
 }
+
+/* ---------- uitleg ---------- */
+const STAPPEN = [
+  ['eenhoorn', 'Kies een thema en je plekken', 'Piraten, dino’s of een eenhoorn? Tik daarna de plekken in huis aan waar de kinderen langs gaan.', () => `<div class="waaier"><span>${thema('piraten').wereld(.8)}</span><span>${thema('spook').wereld(.8)}</span><span>${thema('eenhoorn').wereld(.8)}</span></div>`],
+  ['ridders', 'Maak van elke plek een foto', 'Loop vooraf de route en maak de foto’s. Leg bij de laatste plek de schat. De foto’s blijven op je telefoon.', () => `<div class="telefoon"><span class="oog">${sv('<path d="M2 8V2H8M16 2H22V8M22 16V22H16M8 22H2V16"/>', undefined, 1.6)}</span>${icoon('koelkast')}<span class="rond">${I.camera}</span></div>`],
+  ['onderwater', 'De kinderen kraken raadsels', 'Geef ze de telefoon. Ze lossen rijmpjes, puzzels en geheimschrift op en rennen naar de plek.', () => '<div class="wolkje">Mijn licht gaat aan als jij me opendoet. Wie ben ik?</div>', 1],
+  ['piraten', 'Foto maken, sterren verdienen', 'Op elke plek maken ze een foto. Klopt hij, dan krijgen ze sterren. Bij de laatste ligt de schat.', () => `<div class="polaroid scheef"><div>${icoon('koelkast')}</div></div>${rijSter(3)}`]
+];
+const uitleg = $('uitleg');
+function toonUitleg() {
+  uitleg.innerHTML = `<button class="over" data-a="uitlegdicht">Overslaan</button><div class="dia" tabindex="0" aria-label="Uitleg in vier stappen">${STAPPEN.map((s, i) => `<section aria-label="Stap ${i + 1} van 4"><div class="beeld">${thema(s[0]).wereld(s[4] ? 1.05 : 0)}<div class="toneel ${s[4] ? 'hoog' : ''}">${s[3]()}</div></div><div class="tekst"><h1>${i + 1}. ${s[1]}</h1><p class="zeg">${s[2]}</p></div></section>`).join('')}</div><footer class="voet"><div class="stippen" aria-hidden="true">${STAPPEN.map((s, i) => `<i class="${i ? '' : 'ja'}"></i>`).join('')}</div>${knop('uitlegverder', 'Volgende')}</footer>`;
+  uitleg.hidden = false; app.inert = true; const d = uitleg.querySelector('.dia');
+  d.addEventListener('scroll', () => { const n = diaNu(); uitleg.querySelectorAll('.stippen i').forEach((x, i) => x.classList.toggle('ja', i === n)); uitleg.querySelector('.knop').textContent = n === 3 ? 'Aan de slag' : 'Volgende'; uitleg.querySelector('.over').hidden = n === 3; });
+  d.focus({ preventScroll: true });
+}
+const diaNu = () => { const d = uitleg.querySelector('.dia'); return Math.round(d.scrollLeft / d.clientWidth); };
 
 /* ---------- raadsels ---------- */
 const rng = (t, i, k) => D.makeRng(t.zaad + '|' + i + '|' + k + '|' + t.plekken[i]);
@@ -292,6 +309,8 @@ function ouderBlad() {
 
 /* ---------- wat elke knop doet ---------- */
 const A = {
+  uitleg() { toonUitleg(); }, uitlegdicht() { uitleg.hidden = true; uitleg.innerHTML = ''; app.inert = false; st.uitleg = 1; bewaar(); app.focus({ preventScroll: true }); },
+  uitlegverder() { const d = uitleg.querySelector('.dia'), n = diaNu(); if (n > 2) return A.uitlegdicht(); tikje(); d.scrollTo({ left: (n + 1) * d.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
   nieuw() { st.maak = st.maak && !st.maak.id && (st.maak.naam || st.maak.plekken.length) ? st.maak : leeg(); st.stap = 0; ga('maak'); },
   open(d) { st.id = d.id; ga('tocht'); }, naarbegin() { ga('begin', 'terug'); }, naartocht() { ga('tocht', 'terug'); }, album() { ga('album'); },
   hervat() { if (st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; ga(st.spel.eind ? 'einde' : 'spel'); wakker(true); },
@@ -342,7 +361,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; if (f && voegToe(f)) { toonScherm(); $(f).focus(); } });
 document.addEventListener('input', e => { if (e.target.id === 'naam') { st.maak.naam = e.target.value; bewaar(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'naam') e.target.blur(); if (e.key === 'Escape') { if (!blad.hidden) sluit(); else if (!cam.hidden) dichtCam(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'naam') e.target.blur(); if (e.key === 'Escape') { if (!blad.hidden) sluit(); else if (!cam.hidden) dichtCam(); else if (!uitleg.hidden) A.uitlegdicht(); } });
 // Het slotje: even vasthouden, zodat kinderen er niet zomaar in komen.
 let timer, lang = false;
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#ouder')) return; lang = false; timer = setTimeout(() => { lang = true; ouderBlad(); }, 800); });
@@ -357,6 +376,15 @@ function confetti() {
   const t0 = performance.now(); (function f(t) { x.clearRect(0, 0, W, H); if (t - t0 > 6000 || st.waar !== 'einde') return; l.forEach(p => { p.y += p.v; p.x += p.d; p.r += .08; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.k; x.fillRect(-p.g / 2, -p.g / 3, p.g, p.g / 1.6); x.restore(); }); requestAnimationFrame(f); })(t0);
 }
 
-openDb().then(() => { if (st.spel && st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; toonScherm(); if (st.waar === 'spel') wakker(true); });
+// Het laadscherm staat ongeveer twee seconden, gerekend vanaf het openen van de app.
+function startKlaar() {
+  document.querySelector('meta[name=theme-color]').content = '#FFC629';
+  setTimeout(() => {
+    const l = $('laden'); l.classList.add('weg'); setTimeout(() => l.remove(), 320); app.inert = false;
+    document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--l1').trim();
+    if (!st.uitleg) toonUitleg();
+  }, Math.max(0, 2000 - performance.now()));
+}
+openDb().then(() => { if (st.spel && st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; toonScherm(); if (st.waar === 'spel') wakker(true); startKlaar(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !ingebed) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

@@ -113,3 +113,33 @@ input::placeholder{color:#75665F;opacity:1;font-weight:500}
 @media(prefers-reduced-motion:reduce){.streep{animation:none;height:100%;opacity:.3}}
 @media(max-width:350px){.knop{font-size:16px}}
 @media(max-height:700px){.mid{gap:12px;padding-top:20px}.rijm{font-size:20px}h1{font-size:24px}.kt h1{font-size:21px}.knop{min-height:52px}}
+/* laadscherm */
+#laden{position:fixed;inset:0;z-index:9;background:var(--geel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden;transition:opacity .3s;animation:nood 0s 9s forwards}@keyframes nood{to{visibility:hidden}}
+#laden.weg{opacity:0;pointer-events:none}
+#laden b{font:400 34px/1 var(--kop);position:relative}
+.stralen{position:absolute;width:230vmax;left:50%;top:44%;transform:translate(-50%,-50%);fill:#FFD968}
+.kist{position:relative;width:min(58vw,250px,36vh);overflow:visible}
+.dak{transform-origin:100px 262px;transform:rotate(-19deg)}.munt{transform-origin:264px 300px}
+.spoor{position:relative;display:flex;align-items:center;gap:11px;height:26px}.spoor i{width:9px;height:9px;border-radius:50%;background:var(--inkt)}.spoor svg{width:24px}
+@media(prefers-reduced-motion:no-preference){
+.kist{animation:val .45s cubic-bezier(.3,1.5,.5,1) both}@keyframes val{from{transform:translateY(-40px) scale(.86)}}
+.dak{animation:dak .6s .55s cubic-bezier(.3,1.7,.5,1) both}@keyframes dak{from{transform:translateY(24px) rotate(0)}to{transform:rotate(-19deg)}}
+.munt{animation:munt .5s .68s cubic-bezier(.3,1.8,.5,1) both}.munt.b{animation-delay:.78s}.munt.c{animation-delay:.86s}@keyframes munt{from{transform:translateY(70px) scale(.5)}}
+.stralen{animation:draai 14s linear infinite}@keyframes draai{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.spoor i,.spoor svg{animation:plop .3s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.2s + var(--i,0)*.22s)}.spoor i:nth-child(2){--i:1}.spoor i:nth-child(3){--i:2}.spoor i:nth-child(4){--i:3}.spoor i:nth-child(5){--i:4}.spoor i:nth-child(6){--i:5}.spoor svg{--i:6}}
+/* uitleg bij de eerste keer */
+#uitleg{position:fixed;inset:0;z-index:4;background:#fff;display:flex;flex-direction:column;max-width:520px;margin:auto}
+.dia{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}.dia::-webkit-scrollbar{display:none}
+.dia section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
+.dia .beeld{flex:1;height:auto;min-height:0;overflow:hidden}.dia .beeld>svg{position:absolute;inset:0;height:100%}
+.dia .tekst{flex:none;margin-top:-26px;border-radius:26px 26px 0 0;background:#fff;position:relative;padding:26px 24px 6px;display:grid;gap:10px;align-content:start;min-height:172px}
+.toneel{position:absolute;inset:calc(var(--t) + 58px) 0 34px;display:flex;align-items:center;justify-content:center}
+.toneel .polaroid{width:min(50vw,210px,27vh)}.toneel .polaroid>div{display:grid;place-items:center;padding:9%}
+.waaier{position:relative;width:min(38vw,165px,23vh);aspect-ratio:.78}.waaier span{position:absolute;inset:0;border-radius:20px;overflow:hidden;border:5px solid #fff;box-shadow:0 6px 20px rgba(35,24,21,.3);background:#fff}.waaier span svg{height:100%}.waaier span:nth-child(1){transform:translateX(-62%) rotate(-11deg)}.waaier span:nth-child(2){transform:translateX(62%) rotate(11deg)}
+.telefoon{width:min(48vw,200px,27vh);aspect-ratio:.86;border:9px solid var(--inkt);border-radius:28px;background:#fff;position:relative;display:grid;place-items:center;padding:10%;box-shadow:0 8px 24px rgba(35,24,21,.3)}.telefoon>.oog{position:absolute;inset:9px;color:var(--acc)}.telefoon>.oog svg{height:100%}.telefoon>.rond{position:absolute;bottom:-26px;background:var(--geel);width:56px;height:56px;border:5px solid var(--inkt)}.telefoon>.rond svg{width:26px}
+.wolkje{background:#fff;border-radius:24px;padding:20px 22px;font:400 19px/1.3 var(--kop);text-align:center;width:min(76vw,310px);box-shadow:0 6px 20px rgba(35,24,21,.25);position:relative}.wolkje::after{content:"";position:absolute;left:50%;bottom:-15px;margin-left:-15px;border:15px solid transparent;border-bottom:0;border-top-color:#fff}
+.toneel.hoog{align-items:flex-start}
+.toneel .sterren{position:absolute;bottom:4%}.toneel .sterren svg{width:50px;filter:drop-shadow(0 3px 4px rgba(35,24,21,.3))}
+.stippen{display:flex;justify-content:center;gap:9px}.stippen i{width:10px;height:10px;border-radius:5px;background:var(--rand);transition:width .2s}.stippen i.ja{width:28px;background:var(--rood,#C02A17)}
+#uitleg .over{position:absolute;z-index:2;right:16px;top:calc(var(--t) + 10px);background:#fff;border-radius:22px;padding:0 16px;min-height:44px;font-weight:800;box-shadow:0 2px 8px rgba(35,24,21,.18)}
+@media(max-height:620px){.dia .tekst{min-height:150px;padding-top:20px}.wolkje{font-size:16px;padding:14px}}

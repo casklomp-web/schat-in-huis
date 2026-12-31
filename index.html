@@ -15,10 +15,18 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 <link rel="manifest" href="manifest.json">
+<link rel="preload" href="fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<main id="app" tabindex="-1"></main>
+<div id="laden" role="status" aria-label="Schat in Huis wordt geladen">
+<svg class="stralen" viewBox="0 0 400 400" aria-hidden="true"><path d="M200 200L160-200H240ZM200 200L360-170 430-110ZM200 200L600 90V170ZM200 200L600 270 560 360ZM200 200L340 600H250ZM200 200L130 600 40 570ZM200 200L-200 350V260ZM200 200L-200 130-170 40ZM200 200L-30-130 50-180Z"/></svg>
+<svg class="kist" viewBox="20 20 472 440" aria-hidden="true"><ellipse cx="256" cy="446" rx="172" ry="14" fill="#E5A500"/><g stroke="#231815" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"><g class="munt a"><circle cx="186" cy="264" r="34" fill="#FFC629"/></g><g class="munt b"><circle cx="356" cy="262" r="36" fill="#FFC629"/></g><g class="munt c"><path d="M272 184l21 44 49 7-36 34 9 49-43-24-43 24 9-49-36-34 49-7z" fill="#fff"/></g><path d="M116 282H396V426Q396 442 380 442H132Q116 442 116 426Z" fill="#fff"/><g class="dak"><path d="M344 156V116H386V186" fill="#fff"/><path d="M84 224L252 108Q264 100 276 108L444 224Q462 248 432 250H96Q66 248 84 224Z" fill="#E8412A"/></g></g><path d="M256 316a33 33 0 0 1 18 60l11 48h-58l11-48a33 33 0 0 1 18-60z" fill="#231815"/></svg>
+<b>Schat in Huis</b>
+<div class="spoor" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="#C02A17" stroke-width="6" stroke-linecap="round"/></svg></div>
+</div>
+<main id="app" tabindex="-1" inert></main>
+<div id="uitleg" role="dialog" aria-modal="true" aria-label="Zo werkt het" hidden></div>
 <div id="cam" hidden></div>
 <input id="foto" type="file" accept="image/*" capture="environment" hidden>
 <div id="blad" hidden></div>
