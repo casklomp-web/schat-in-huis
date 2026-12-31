@@ -1,4 +1,6 @@
 // Maakt de pagina's in tips/ en sitemap.xml. Gebruik: node maak-tips.js (pas DAT aan bij een wijziging).
+// Pas op true zetten als Cas zegt dat de app klaar is. Haal dan ook noindex uit index.html.
+const GESTART=false;
 const fs=require('fs'),dir=__dirname+'/';global.window={};
 window.SchatPreview=require(dir+'tekeningen.js');require(dir+'themas.js');require(dir+'teksten.js');
 const P=window.SchatPreview,T=window.TEKST,TH=window.THEMAS,U='https://casklomp-web.github.io/schat-in-huis/',DAT='2026-12-31';
@@ -13,7 +15,7 @@ function pagina(f,titel,oms,h1,th,body,soort='Article'){
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${titel}</title>
 <meta name="description" content="${oms}">
-<link rel="canonical" href="${url}">
+${GESTART?"":'<meta name="robots" content="noindex">\n'}<link rel="canonical" href="${url}">
 <meta property="og:type" content="article"><meta property="og:locale" content="nl_NL"><meta property="og:url" content="${url}">
 <meta property="og:title" content="${titel}"><meta property="og:description" content="${oms}"><meta property="og:image" content="${U}img/delen.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="${TH.find(t=>t.id===th).l1}">
@@ -81,5 +83,5 @@ pagina('privacy.html','Privacy | Schat in Huis','Wat de app Schat in Huis bewaar
 <p class="intro">Je foto’s, namen en speurtochten blijven op je eigen telefoon. Ze worden nergens heen gestuurd.</p>
 <ul><li><strong>Geen account, geen reclame, geen volgcookies.</strong> De app meet ook niet wat je doet.</li><li><strong>Foto’s vergelijken</strong> gebeurt op je telefoon zelf.</li><li><strong>Delen</strong> gebeurt alleen als jij op delen tikt. Jij kiest naar wie.</li><li><strong>Voorlezen</strong> doet de stem van je telefoon. Sommige telefoons gebruiken daar internet voor.</li><li><strong>Verwijderen:</strong> gooi een speurtocht weg in de app, of haal de app van je telefoon.</li></ul>
 <p>De app staat op GitHub Pages. GitHub kan bij een bezoek technische gegevens vastleggen, zoals je IP-adres, om de dienst te beveiligen.</p>`);
-fs.writeFileSync(dir+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+['','tips/','tips/raadsels.html','tips/opdrachten.html','tips/stappenplan.html','tips/regen.html','tips/privacy.html'].map(p=>`<url><loc>${U+p}</loc><lastmod>${DAT}</lastmod></url>`).join('\n')+'\n</urlset>\n');
+if(GESTART)fs.writeFileSync(dir+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+['','tips/','tips/raadsels.html','tips/opdrachten.html','tips/stappenplan.html','tips/regen.html','tips/privacy.html'].map(p=>`<url><loc>${U+p}</loc><lastmod>${DAT}</lastmod></url>`).join('\n')+'\n</urlset>\n');
 
