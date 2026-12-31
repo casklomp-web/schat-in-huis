@@ -2,7 +2,7 @@
 window.TEKST = {
  "figuur": {
   "piraten": ["Kapitein Krabbel", "Ahoi! Ik ben kapitein Krabbel. Ik ben mijn schat kwijt. Zoek je met me mee?"],
-  "dino": ["Dinke", "Hallo! Ik ben Dinke de dino. Ik heb iets verstopt. Kun jij het vinden?"],
+  "dino": ["Dinke", "Hallo! Ik ben Dinke de dino. Mijn schat is weg! Zoek je met me mee?"],
   "ruimte": ["Bliep", "Bliep bliep! Ik ben robot Bliep. Help je mij de schat zoeken?"],
   "ridders": ["Vonkje", "Hoi! Ik ben Vonkje, de kleinste draak van het kasteel. Ga je mee zoeken?"],
   "eenhoorn": ["Glimmer", "Hoi, ik ben Glimmer! Ik ben mijn schat kwijt. Help je mij?"],

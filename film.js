@@ -41,7 +41,7 @@ function huis(gezien = [], film = 0, vrienden = []) {
   <path d="${ROUTE}" stroke="#fff" stroke-width="9"/><path d="${ROUTE}" stroke="#C92F1B" stroke-width="5" stroke-dasharray="1 10"/>
   ${film ? '' : `<g transform="translate(292 274) scale(.5)"><g class="schat">${kist()}</g></g>${[[-26, -44], [4, -62], [32, -42]].map((q, i) => ster(292 + q[0], 274 + q[1], .9, 'spat', i * .12)).join('')}
   ${stil ? '' : `<g>${`<animateMotion dur="12s" repeatCount="indefinite" path="${ROUTE}" keyPoints="0;0;.3;.3;.5;.5;.72;.72;.92;.92" keyTimes="0;.06;.24;.3;.4;.46;.6;.66;.8;1" calcMode="linear"/>`}<g transform="scale(.42)">${pop({ ...NOOR, c: 'loop' })}</g></g>`}`}
-  ${vrienden.slice(0, 12).map((v, i) => fig(v, 62 + i * (vrienden.length > 6 ? 23 : 40), 268 + (i % 2) * 5, 32, 'tuinfig')).join('')}
+  ${vrienden.map((v, i) => fig(v, 60 + i * Math.min(40, 236 / vrienden.length), 268 + (i % 2) * 6, vrienden.length > 8 ? 28 : 32, 'tuinfig')).join('')}
   ${film ? '' : KAMER.map(([id, x, y, w, h], i) => `<rect class="tikvak" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" stroke="none" data-a="kamer" data-i="${i}"/>`).join('')}</svg>`;
 }
 
