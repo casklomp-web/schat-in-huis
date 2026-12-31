@@ -146,3 +146,4 @@ input::placeholder{color:#75665F;opacity:1;font-weight:500}
 .dia:focus{outline:0}
 .kaartje{width:min(100%,230px);margin:auto;border-radius:16px;box-shadow:0 4px 16px rgba(35,24,21,.25);display:block}
 a.link{color:inherit;display:flex;align-items:center}.tips{justify-content:center}
+.praat{background:var(--geel)!important}@media(prefers-reduced-motion:no-preference){.praat svg{animation:praat .7s ease-in-out infinite alternate}@keyframes praat{to{transform:scale(1.22)}}}

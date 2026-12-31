@@ -53,23 +53,38 @@ let ac;
 function toon(r, g = 0.13) {
   if (!st.geluid) return;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume();
+    wek();
     r.forEach((f, i) => { const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + i * g; o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.22, t + 0.015); v.gain.exponentialRampToValueAtTime(0.0001, t + g * 1.7); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + g * 1.8); });
   } catch (e) {}
 }
 const goed = () => toon([523, 659, 784]), mis = () => toon([233, 196], 0.16), tikje = () => toon([660], 0.06), klaar = () => toon([523, 659, 784, 1047, 784, 1047], 0.15);
-const kanPraten = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-let uit;
-function zeg(t) {
-  if (!kanPraten || !st.geluid) return;
-  try {
-    speechSynthesis.cancel(); uit = new SpeechSynthesisUtterance(t); uit.lang = 'nl-NL'; uit.rate = 0.92;
-    const s = speechSynthesis.getVoices().filter(v => /^nl/i.test(v.lang)); uit.voice = s.find(v => /enhanced|premium|verbeterd/i.test(v.name + v.voiceURI)) || s.find(v => /NL/.test(v.lang)) || s[0] || null;
-    speechSynthesis.speak(uit);
-  } catch (e) {}
+// Voorlezen: vooraf ingesproken fragmenten uit de map stem/, dus geen computerstem van de telefoon.
+const kanPraten = !!(window.AudioContext || window.webkitAudioContext);
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // ook hoorbaar als de iPhone op stil staat
+const stemmen = new Map(); let praat = 0, bronnen = [];
+const wek = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); return ac; };
+function stem(id) {
+  if (!stemmen.has(id)) stemmen.set(id, fetch('stem/' + id + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, nee) => ac.decodeAudioData(b, ok, nee))).catch(() => { stemmen.delete(id); return null; }));
+  return stemmen.get(id);
 }
-const stil = () => { try { speechSynthesis.cancel(); } catch (e) {} };
-if (kanPraten) try { speechSynthesis.getVoices(); } catch (e) {}
+const knopPraat = aan => document.querySelectorAll('[data-a^=lees]').forEach(b => b.classList.toggle('praat', aan));
+async function zeg(ids, wacht = 0.05) {
+  if (!kanPraten || !st.geluid) return;
+  stil(); leest = ids.join(); const beurt = praat; try { wek(); } catch (e) { return; }
+  const l = (await Promise.all(ids.map(stem))).filter(Boolean); if (beurt !== praat || !l.length) return;
+  let t = ac.currentTime + wacht; knopPraat(true);
+  l.forEach((b, i) => { const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(t); t += b.duration + 0.35; bronnen.push(s); if (i === l.length - 1) s.onended = () => { if (beurt === praat) { bronnen = []; knopPraat(false); } }; });
+}
+function stil() { praat++; bronnen.forEach(s => { try { s.onended = null; s.stop(); } catch (e) {} }); bronnen = []; knopPraat(false); }
+let leest = '';
+const leesOf = ids => { if (bronnen.length && leest === ids.join()) stil(); else { zeg(ids); leest = ids.join(); } };
+// Haalt de stem voor deze speurtocht vast op, zodat het spel ook zonder internet voorleest.
+const VAST = ['raad', 'tweeling', 'gat', 'puzzel', 'code', 'hussel', 'gevonden', 'gevonden3', 'schat', 'mis', 'ren', 'hint', 'einde'].map(x => 'a-' + x);
+const klaargezet = new Set();
+async function zetKlaar(t) {
+  const l = VAST.concat([0, 1, 2, 3, 4, 5, 6, 7].map(i => t.thema + '-v' + i), [0, 1, 2, 3, 4, 5, 6].map(i => t.thema + '-o' + i), t.thema + '-begin', t.thema + '-einde', t.plekken.filter(p => !eigen(p)).map(p => 'r-' + p)).filter(x => !klaargezet.has(x));
+  for (let i = 0; i < l.length; i += 6) await Promise.all(l.slice(i, i + 6).map(x => fetch('stem/' + x + '.mp3').then(r => { if (r.ok) klaargezet.add(x); }).catch(() => {})));
+}
 let wl;
 async function wakker(aan) { try { if (aan && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } else if (!aan && wl) { await wl.release(); wl = null; } } catch (e) { wl = null; } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) stil(); else if (st.waar === 'spel') wakker(true); });
@@ -278,12 +293,13 @@ const ga = (w, r = 'in') => { fout = ''; stil(); st.waar = w; toonScherm(r); };
 const schud = el => { mis(); if (!el) return; el.classList.remove('schud'); void el.offsetWidth; el.classList.add('schud'); };
 const nieuweBeurt = () => Object.assign(st.spel, { fase: 'raadsel', hint: 0, mis: 0, op: false, let: 0, gat: 0, gebruikt: [], vol: null, kies: null });
 const nu = () => tocht(st.spel.id);
-const voorlees = () => { const t = nu(), i = st.spel.i, q = puzzel(t, i); zeg(pak(T.verhaal[t.thema], i === t.plekken.length - 1 ? 7 : i) + ' ' + q.zeg); };
-const autoLees = () => { if (nu().lft === '4-5') voorlees(); };
-const opgelost = () => { st.spel.op = true; goed(); toonScherm(); hulp.textContent = 'Opgelost'; };
+const verhaalNr = (t, i) => t.thema + '-v' + (i === t.plekken.length - 1 ? 7 : i % 8), taakNr = (t, i) => t.thema + '-o' + (i + t.zaad) % 7;
+const leesIds = () => { const t = nu(), i = st.spel.i, q = puzzel(t, i); return [verhaalNr(t, i)].concat(q.soort === 'rijm' ? ['a-raad', 'r-' + t.plekken[i]] : ['a-' + q.soort]); };
+const autoLees = () => { if (nu().lft === '4-5') zeg(leesIds(), 0.3); };
+const opgelost = () => { st.spel.op = true; goed(); toonScherm(); if (nu().lft === '4-5') zeg(['a-ren'], 0.45); hulp.textContent = 'Opgelost'; };
 function gevonden(s) {
   const g = st.spel, t = nu(), l = g.i === t.plekken.length - 1; g.sterren[g.i] = s; g.fase = 'goed'; ga('spel'); if (l) klaar(); else goed();
-  if (t.lft === '4-5') zeg(l ? 'Hier ligt de schat! Kijk goed rond.' : 'Gevonden! ' + pak(T.opdracht[t.thema], g.i + t.zaad));
+  zeg(l ? ['a-schat'] : [pak(['a-gevonden', 'a-gevonden3'], g.i)].concat(t.lft === '4-5' ? taakNr(t, g.i) : []), l ? 0.95 : 0.45);
 }
 function kidFoto() {
   const g = st.spel, t = nu(), i = g.i;
@@ -293,7 +309,7 @@ function kidFoto() {
     const [k] = await Promise.all([t === VB ? null : kenmerk(f.rgba), new Promise(o => setTimeout(o, 1300))]);
     if (st.spel !== g || g.i !== i || g.fase !== 'kijkt' || st.waar !== 'spel') return;
     if (t === VB || klopt(t, i, k)) return gevonden(Math.max(1, 3 - g.hint));
-    g.mis++; g.fase = 'mis'; ga('spel'); mis(); if (t.lft === '4-5') zeg('Hmm, ik zie het nog niet. Probeer het nog een keer.');
+    g.mis++; g.fase = 'mis'; ga('spel'); mis(); zeg(['a-mis'], 0.4);
   });
 }
 function refFoto(i) {
@@ -338,7 +354,7 @@ const A = {
   uitleg() { toonUitleg(); }, uitlegdicht() { uitleg.hidden = true; uitleg.innerHTML = ''; app.inert = false; st.uitleg = 1; bewaar(); app.focus({ preventScroll: true }); },
   uitlegverder() { const d = uitleg.querySelector('.dia'), n = diaNu(); if (n > 2) return A.uitlegdicht(); tikje(); d.scrollTo({ left: (n + 1) * d.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
   nieuw() { st.maak = st.maak && !st.maak.id && (st.maak.naam || st.maak.plekken.length) ? st.maak : leeg(); st.stap = 0; ga('maak'); },
-  open(d) { st.id = d.id; ga('tocht'); }, naarbegin() { ga('begin', 'terug'); }, naartocht() { ga('tocht', 'terug'); }, album() { ga('album'); },
+  open(d) { st.id = d.id; ga('tocht'); zetKlaar(tocht(d.id)); }, naarbegin() { ga('begin', 'terug'); }, naartocht() { ga('tocht', 'terug'); }, album() { ga('album'); },
   hervat() { if (st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; ga(st.spel.eind ? 'einde' : 'spel'); wakker(true); },
   installeer() { openBlad(`<h2 id="bk">Op je beginscherm</h2><ol><li>Tik in Safari op de deelknop: het vierkantje met de pijl omhoog. Zie je hem niet, tik dan eerst op de drie puntjes.</li><li>Kies <b>Zet op beginscherm</b>. Staat het er niet, scrol dan omlaag of tik op meer.</li><li>Laat <b>Open als webapp</b> aan staan als je dat ziet, en tik op <b>Voeg toe</b>.</li></ol>${knop('dicht', 'Begrepen')}`); },
   thema(d) { if (st.maak.thema === d.id) return; st.maak.thema = d.id; tikje(); toonScherm(); app.querySelector('.s').classList.add('nieuw'); },
@@ -359,16 +375,16 @@ const A = {
   weg() { openBlad(`<h2 id="bk">Speurtocht weggooien?</h2><p>De speurtocht van ${esc(tocht(st.id).naam)} en alle foto’s zijn dan echt weg.</p>${knop('echtweg', 'Weggooien')}${knop('dicht', 'Bewaren', 'wit')}`); },
   echtweg() { sluit(); if (st.spel && st.spel.id === st.id) st.spel = null; wisFotos(st.id + '/'); st.tochten = st.tochten.filter(t => t.id !== st.id); ga('begin', 'terug'); },
   reffoto(d) { refFoto(+d.i); }, volgendefoto() { const t = tocht(st.id); refFoto(t.plekken.findIndex(p => !foto.has(refK(t, p)))); },
-  naargeef() { ga('geef'); }, leesbegin() { zeg(T.begin[tocht(st.id).thema]); },
+  naargeef() { ga('geef'); zetKlaar(tocht(st.id)); }, leesbegin() { leesOf([tocht(st.id).thema + '-begin']); },
   start() { const t = tocht(st.id); wisFotos(t.id + '/spel/'); delete t.album; st.spel = { id: t.id, i: 0, sterren: [], begin: Date.now() }; nieuweBeurt(); ga('spel'); wakker(true); autoLees(); },
-  lees() { voorlees(); }, leesopdracht() { zeg(pak(T.opdracht[nu().thema], st.spel.i + nu().zaad)); },
+  lees() { leesOf(leesIds()); }, leesopdracht() { leesOf([taakNr(nu(), st.spel.i)]); },
   hint() { st.spel.hint = eigen(nu().plekken[st.spel.i]) ? 2 : st.spel.hint + 1; tikje(); toonScherm(); const el = app.querySelector('.tip'); if (el) el.scrollIntoView({ block: 'nearest' }); },
   groter() { if (st.spel.gat < 2) { st.spel.gat++; tikje(); toonScherm(); } else opgelost(); },
   alleen(d, el) { if (st.spel.op) return; if (d.id === nu().plekken[st.spel.i]) opgelost(); else schud(el); },
   stukje(d) { const g = st.spel, j = +d.i; if (g.op) return; if (g.kies == null) g.kies = j; else { if (g.kies !== j) { const v = (g.vol || puzzel(nu(), g.i).p0).slice(); [v[j], v[g.kies]] = [v[g.kies], v[j]]; g.vol = v; } g.kies = null; if (g.vol && g.vol.every((x, k) => x === k)) return opgelost(); } tikje(); toonScherm(); },
   letter(d, el) { const g = st.spel, q = puzzel(nu(), g.i), k = g.let || 0; if (d.id !== q.w[k]) return schud(el); g.let = k + 1; if (d.j) g.gebruikt = (g.gebruikt || []).concat(+d.j); if (g.let === q.w.length) opgelost(); else { tikje(); toonScherm(); } },
   kiek() { kidFoto(); }, raadsel() { st.spel.fase = 'raadsel'; ga('spel', 'terug'); }, vergelijk() { st.spel.fase = 'naast'; ga('spel'); }, tochgoed() { gevonden(1); },
-  volgende() { const g = st.spel, t = nu(); if (g.i === t.plekken.length - 1) { g.eind = Date.now(); if (t !== VB) t.album = g.sterren.map(x => x || 0); ga('einde'); wakker(false); klaar(); confetti(); } else { g.i++; nieuweBeurt(); ga('spel'); autoLees(); } },
+  volgende() { const g = st.spel, t = nu(); if (g.i === t.plekken.length - 1) { g.eind = Date.now(); if (t !== VB) t.album = g.sterren.map(x => x || 0); ga('einde'); wakker(false); klaar(); confetti(); zeg(['a-einde', t.thema + '-einde'], 1.0); } else { g.i++; nieuweBeurt(); ga('spel'); autoLees(); } },
   klik() { const v = cam.querySelector('video'); if (!v || !v.videoWidth) return; toon([1200, 900], 0.05); const f = vierkant(v, v.videoWidth, v.videoHeight); dichtCam(); naFoto(f); },
   camdicht() { dichtCam(); }, camgewoon() { $('foto').value = ''; $('foto').click(); },
   ouder() {}, dicht() { sluit(); }, keurgoed() { sluit(); gevonden(0); }, geluid() { st.geluid = !st.geluid; if (!st.geluid) stil(); bewaar(); ouderBlad(); },

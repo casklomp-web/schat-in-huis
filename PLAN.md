@@ -10,3 +10,4 @@ Nieuwe versie: verhoog het nummer in sw.js en achter ?v= in index.html.
 ## Logboek
 - 2026-12-31: zes pagina's, uitnodiging, deelknop, sitemap.
 - 2026-12-31: op verzoek stilgezet; pagina's op noindex, sitemap weg.
+- 2026-12-31: ingesproken stem in stem/ (AI-stem via Lovable, Gemini TTS, stem Sulafat). Nieuwe of gewijzigde teksten in teksten.js moeten opnieuw ingesproken worden; verhoog dan STEM in sw.js.
