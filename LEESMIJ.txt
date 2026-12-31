@@ -1,0 +1,13 @@
+SCHAT IN HUIS, PROEFVERSIE 2
+
+Als losse app op je iPhone
+1. Zet de hele map schat-in-huis op een webadres dat met https begint.
+2. Open dat adres op je iPhone in Safari.
+3. Tik op de deelknop, kies "Zet op beginscherm" en tik op "Voeg toe".
+4. Open de app een keer met internet. Daarna werkt hij ook zonder.
+
+Teksten staan in teksten.js, thema's in themas.js.
+Foto's blijven op de telefoon. Verwijder je de app van je beginscherm, dan zijn ze weg.
+Nieuwe versie: vervang de bestanden en verhoog het nummer bovenaan in sw.js.
+
+Fotoherkenning: MobileNetV2 (Apache-licentie 2.0), draait op de telefoon zelf.
