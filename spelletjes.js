@@ -3,21 +3,32 @@
 const D = window.SchatPreview._, F = window.Film, K = '#231815', TAU = Math.PI * 2;
 const NIV = { '4-5': 0, '6-7': 1, '8-10': 2 };
 const UIT = {
-  vang: { titel: 'Vang de sterren', uitleg: ['Schuif met je vinger', 'Schuif heen en weer. Pas op voor de sokken!', 'Schuif heen en weer. Een sok kost je een ster!'] },
-  piep: { titel: 'Kiekeboe!', uitleg: ['Tik hem aan', 'Tik hem aan als hij tevoorschijn komt', 'Tik hem snel aan, maar niet de verkeerde'] },
-  na: { titel: 'Doe het na', uitleg: ['Kijk goed en tik ze na', 'Onthoud wie er zingt en tik ze na', 'Onthoud de hele rij'] },
-  zaklamp: { titel: 'Het licht is uit!', uitleg: ['Schijn met je vinger en tik op de ster', 'Schijn rond en tik op alle sterren', 'Schijn rond en tik op de sterren. Ze sluipen weg!'] },
-  cijfers: { titel: 'De kluiscode', uitleg: Array(3).fill('Welke cijfers heb je verdiend? Tik ze op volgorde in.') },
-  slot: { titel: 'Kraak het slot', uitleg: ['Tik als het pijltje in het groen staat', 'Tik als het pijltje in het groen staat', 'Tik als het pijltje in het groen staat. Het gaat steeds sneller'] }
+  vang: { titel: 'Vang de sterren', uitleg: ['Schuif met je vinger', 'Schuif heen en weer. Geen sokken!', 'Schuif heen en weer. Een sok kost een ster!'] },
+  piep: { titel: 'Kiekeboe!', uitleg: ['Tik hem aan', 'Zie je hem? Tik!', 'Tik alleen hem. Snel!'] },
+  na: { titel: 'Doe het na', uitleg: ['Kijk goed. Tik ze na.', 'Wie zingt er? Tik ze na.', 'Onthoud de hele rij. Tik ze na.'] },
+  zaklamp: { titel: 'Het licht is uit!', uitleg: ['Zoek de sterren. Tik erop.', 'Zoek de sterren. Tik erop.', 'Zoek de sterren. Ze sluipen weg!'] },
+  cijfers: { titel: 'De kluiscode', uitleg: Array(3).fill('Tik je cijfers in. Begin bij de eerste.') },
+  slot: { titel: 'Kraak het slot', uitleg: ['Tik bij groen', 'Pijl op groen? Tik!', 'Pijl op groen? Tik! Het gaat steeds sneller.'] }
 };
 const sterSvg = `<svg viewBox="-13 -13 26 26">${F.ster(0, 0, 1)}</svg>`;
 const sok = `<svg viewBox="0 0 40 40" fill="none" stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 4H25V20L35 28Q38 36 29 36H20Q10 34 10 24Z" fill="#8FC7A4"/><path d="M10 10H25M10 15H25" /><path d="M31 6Q35 10 31 14M36 4Q40 9 36 15" stroke="#7A8B4A" stroke-width="2.500"/></svg>`;
+// Pictogram bij de uitleg, voor wie nog niet leest.
+const vinger = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M9 11V4.500a1.500 1.500 0 0 1 3 0V10l5.500 1.200a2 2 0 0 1 1.500 2.300L18 19q-.6 3-3.500 3H12q-2 0-3.200-1.700L5 15a1.600 1.600 0 0 1 2.500-2L9 14.500z" fill="#fff" stroke-width="1.800"/></g>`;
+const teken = m => `<svg class="pic" viewBox="0 0 60 60" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m}</svg>`;
+const PIC = {
+  vang: () => teken('<path d="M4 18H18M4 18l6-6M4 18l6 6M56 18H42M56 18l-6-6M56 18l-6 6"/>' + vinger(10, 8, 1.9)),
+  piep: (c, n, ander) => `<span class="pic">${figuurSvg(c.figId)}</span>` + (n > 1 ? `<span class="pic nee">${figuurSvg(ander)}<svg viewBox="0 0 24 24" fill="none" stroke="#C02A17" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></span>` : ''),
+  zaklamp: () => teken(`<g transform="translate(26 22)">${F.ster(0, 0, 1.7)}</g>` + vinger(18, 18, 1.8)),
+  na: () => teken('<path d="M4 20Q28 -4 52 20Q28 44 4 20Z" fill="#fff"/><circle cx="28" cy="20" r="8" fill="#231815"/>' + vinger(26, 24, 1.5)),
+  cijfers: () => '',
+  slot: () => teken('<path d="M8 40A24 24 0 0 1 46 16" stroke="#DDD3CC" stroke-width="10"/><path d="M22 14A24 24 0 0 1 46 16" stroke="#3FA34D" stroke-width="10" stroke-linecap="butt"/><path d="M28 40L34 16" stroke="#E8412A" stroke-width="5"/>' + vinger(26, 24, 1.5))
+};
 let bezig = null;
 
 // ctx: el, soort, lft, thema (met wereld), figId, vriendjes, wie, toon, lees, klaar(gelukt)
 function start(c) {
   const n = NIV[c.lft] || 0, u = UIT[c.soort], op = []; let punten = 0, doel = 5, af = false, raf = 0;
-  c.el.innerHTML = `<div class="spelvlak"><div class="achter">${c.thema.wereld(0)}</div><header><button class="rond" data-s="pauze" aria-label="Pauze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 5V19M16 5V19"/></svg></button><button class="over" data-s="over">Overslaan</button><div class="stand" role="status"></div></header><div class="spelkop"><h1 tabindex="-1">${u.titel}</h1><p>${c.wie ? `${c.wie} ` : ''}${u.uitleg[n]}</p></div><div class="veld ${c.soort}"></div></div>`;
+  c.el.innerHTML = `<div class="spelvlak"><div class="achter">${c.thema.wereld(0)}</div><header><button class="rond" data-s="pauze" aria-label="Pauze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 5V19M16 5V19"/></svg></button><button class="over" data-s="over">Overslaan</button><div class="stand" role="status"></div></header><div class="spelkop"><h1 tabindex="-1">${u.titel}</h1>${c.wie || ''}<div class="doe">${PIC[c.soort](c, n, c.vriendjes.find(v => v !== c.figId))}<p>${u.uitleg[n]}</p></div></div><div class="veld ${c.soort}"></div></div>`;
   c.el.hidden = false; const veld = c.el.querySelector('.veld'), stand = c.el.querySelector('.stand'); c.el.querySelector('h1').focus({ preventScroll: true });
   const toonStand = () => { stand.setAttribute('aria-label', `${punten} van ${doel}`); stand.innerHTML = `<i style="transform:scaleX(${punten / doel})"></i><b>${punten} van ${doel}</b>`; };
   const na = (f, ms) => { const t = setTimeout(f, ms); op.push(() => clearTimeout(t)); return t; };
