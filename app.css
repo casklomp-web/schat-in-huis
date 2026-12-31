@@ -367,3 +367,9 @@ input[type=text]#jaar{height:64px}
 /* de andere schermen op een breed scherm: een blad op de achtergrond in plaats van een kale kolom */
 @media(min-width:900px) and (min-height:600px){#app>.s:not(.thuis){max-width:620px;box-shadow:0 0 0 7px rgba(255,255,255,.5),0 14px 40px rgba(35,24,21,.25)}#uitleg,#game{box-shadow:0 0 0 100vmax rgba(35,24,21,.8)}#blad{align-items:center}#blad>div{border-radius:28px}}
 @media(min-width:900px) and (min-height:760px){#app{display:flow-root}#app>.s:not(.thuis){height:calc(100% - 48px);margin-block:24px;border-radius:30px}}
+
+/* vasthouden: de knop loopt vol */
+.vast{position:relative;overflow:hidden}.vast>*{position:relative}.vast::before{content:"";position:absolute;inset:0;background:var(--geel);transform:scaleX(0);transform-origin:0 0}.vast.duwt::before{transform:scaleX(1);transition:transform .8s linear}.vast small{display:block;font-weight:600;font-size:var(--m1)}.knop.vast{background:var(--zacht);color:var(--inkt)}.mdn .balk{text-align:left}.balk.vast>svg{margin:0;width:26px;flex:none}
+.zoekers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.zoekers button{background:var(--vlak);border:3px solid transparent;border-radius:18px;padding:7px 2px 8px;font-weight:800;font-size:var(--m1);line-height:1.1;display:grid;justify-items:center;gap:5px}.zoekers svg{width:78%}.zoekers [aria-pressed=true]{background:var(--zacht);border-color:var(--acc)}.zoekers+label+input{margin-top:10px}
+/* atelier: naam en knop op één regel, kleuren passen altijd */
+.atelier .top{flex-wrap:nowrap}.atelier .top h1{flex:1 1 0;min-width:0;line-height:1.05}@media(max-width:350px){.verfbak{padding-inline:8px}.verf{gap:5px 1px}.atelier .menuknop{padding:0 12px}.stemkaart b{font-size:var(--m1)}.stemkaart .kies{min-width:52px;padding:0 10px}.stemkaart>span{flex-basis:6rem}}
