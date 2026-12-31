@@ -144,3 +144,5 @@ input::placeholder{color:#75665F;opacity:1;font-weight:500}
 #uitleg .over{position:absolute;z-index:2;right:16px;top:calc(var(--t) + 10px);background:#fff;border-radius:22px;padding:0 16px;min-height:44px;font-weight:800;box-shadow:0 2px 8px rgba(35,24,21,.18)}
 @media(max-height:620px){.dia .tekst{min-height:150px;padding-top:20px}.wolkje{font-size:16px;padding:14px}}
 .dia:focus{outline:0}
+.kaartje{width:min(100%,230px);margin:auto;border-radius:16px;box-shadow:0 4px 16px rgba(35,24,21,.25);display:block}
+a.link{color:inherit;display:flex;align-items:center}.tips{justify-content:center}

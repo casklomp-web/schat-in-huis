@@ -155,7 +155,8 @@ const S = {
       `<h1>Een speurtocht door jullie eigen huis</h1>
       ${s ? `<button class="balk" data-a="hervat">Verder met ${esc(s.naam)}, raadsel ${Math.min(st.spel.i + 1, s.plekken.length)}${I.verder}</button>` : ''}
       <div class="posters">${st.tochten.map(poster).join('')}${poster(VB)}</div>
-      <button class="link" data-a="uitleg">Hoe werkt het?</button>
+      <div class="rij"><button class="link" data-a="uitleg">Hoe werkt het?</button><button class="link" data-a="deel" style="margin-left:auto">Deel de app</button></div>
+      <a class="link tips" href="tips/">Tips voor een speurtocht in huis</a>
       ${bewaard ? '' : '<p class="fout">Deze browser bewaart niets. Je speurtocht verdwijnt als je de app sluit.</p>'}
       ${isIOS && !alsApp && !ingebed ? '<button class="link" data-a="installeer">Zet de app op je beginscherm</button>' : ''}`, knop('nieuw', 'Maak een speurtocht'));
   },
@@ -182,6 +183,7 @@ const S = {
       ${vb ? `<p class="zeg">Vier raadsels, om te zien hoe het werkt. Los een raadsel op, loop naar de plek en maak een foto. In dit voorbeeld telt elke foto.</p><div class="plekken">${t.plekken.map(p => `<div class="plek"><div class="vak">${icoon(p)}</div>${naam(p)}</div>`).join('')}</div>` : `<p class="zeg">${ok ? 'Alle foto’s zijn er. Leg de schat bij ' + esc(de(t.plekken[t.plekken.length - 1])) + ' en geef de telefoon aan de kinderen.' : 'Loop de route en maak van elke plek een foto. Ga staan waar de kinderen straks staan, op hun hoogte.'}</p>
       <div class="plekken">${t.plekken.map((p, i) => { const f = foto.get(refK(t, p)); return `<button class="plek" data-a="reffoto" data-i="${i}" aria-label="${f ? 'Nieuwe foto van' : 'Foto maken van'} ${esc(naam(p))}"><div class="vak ${f ? '' : 'leeg'}" ${f ? `style="${bg(f.url)}"` : ''}>${f ? '' : icoon(p)}<span class="tik">${i === t.plekken.length - 1 ? I.kruis : f ? I.vink : i + 1}</span></div>${esc(naam(p))}</button>`; }).join('')}</div>
       <p class="stil" style="font-size:15px">De foto’s blijven op deze telefoon. Tik op een plek voor een nieuwe foto.</p>
+      <button class="balk" data-a="nodig">Uitnodiging maken${I.verder}</button>
       ${t.album ? `<button class="balk" data-a="album">Album van de vorige keer${I.verder}</button>` : ''}<div class="rij"><button class="link" data-a="wijzig">Wijzigen</button><button class="link" data-a="weg" style="margin-left:auto">Weggooien</button></div>`}`,
       ok ? knop('naargeef', 'Start de speurtocht') : knop('volgendefoto', `${I.camera}Foto van ${esc(de(t.plekken.find(p => !foto.has(refK(t, p)))))}`) + (mist < t.plekken.length ? `<p class="wie stil" style="font-size:15px">Nog ${mist} te gaan</p>` : ''));
   },
@@ -212,7 +214,7 @@ const S = {
 function album(t, s, tekst, onder, a, kop) {
   const n = s.reduce((x, y) => x + (y || 0), 0), m = t.plekken.length * 3, r = n / m;
   return scherm('36%', thema(t.thema).wereld(1.2), '', `<h1>${kop}</h1>${tekst}<div class="totaal">${ster()}${n} van ${m}</div><p class="wie">${r > .85 ? 'Meesterspeurders' : r > .55 ? 'Topspeurders' : 'Doorzetters'}</p><div class="namen">${[t.naam].concat(t.kids).map(k => `<b>${esc(k)}</b>`).join('')}</div>
-    <div class="album">${t.plekken.map((p, i) => { const f = foto.get(kidK(t, i)); return `<div class="polaroid"><div ${f ? `style="${bg(f.url)}"` : ''}>${f ? '' : icoon(p)}</div>${esc(naam(p))}${s[i] ? rijSter(s[i]).replace(/ class="plop"/g, '') : ''}</div>`; }).join('')}</div>${onder ? `<p class="wie">${onder}</p>` : ''}`, knop(a, 'Klaar'), 'mdn lang');
+    <div class="album">${t.plekken.map((p, i) => { const f = foto.get(kidK(t, i)); return `<div class="polaroid"><div ${f ? `style="${bg(f.url)}"` : ''}>${f ? '' : icoon(p)}</div>${esc(naam(p))}${s[i] ? rijSter(s[i]).replace(/ class="plop"/g, '') : ''}</div>`; }).join('')}</div>${onder ? `<p class="wie">${onder}</p>` : ''}`, (onder ? knop('deel', 'Stuur de app naar andere ouders', 'wit') : '') + knop(a, 'Klaar'), 'mdn lang');
 }
 
 /* ---------- uitleg ---------- */
@@ -299,8 +301,29 @@ function refFoto(i) {
   maakFoto('Foto van ' + esc(de(p)), async f => { tikje(); zetFoto(refK(t, p), f.u, null); if (st.waar === 'tocht') toonScherm(); const k = await kenmerk(f.rgba); const nu1 = foto.get(refK(t, p)); if (nu1) zetFoto(refK(t, p), f.u, k); if (!k) toast('Vergelijken lukt hier niet. De kinderen leggen de foto’s dan zelf naast elkaar.'); if (st.waar === 'tocht' && blad.hidden) toonScherm(); });
 }
 
+/* ---------- delen: gaat altijd via het deelmenu van de telefoon ---------- */
+const ADRES = 'https://casklomp-web.github.io/schat-in-huis/';
+async function delen(d) {
+  try { if (navigator.share) { await navigator.share(d); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText((d.text ? d.text + ' ' : '') + ADRES); toast('Gekopieerd. Plak het in een bericht.'); } catch (e) { toast(ADRES); }
+}
+let kaart = null;
+async function maakKaart(t, wanneer) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'), h = thema(t.thema);
+  const u = URL.createObjectURL(new Blob([h.wereld(1.15).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="850" ')], { type: 'image/svg+xml' })), im = new Image();
+  await Promise.all([new Promise((ok, nee) => { im.onload = ok; im.onerror = nee; im.src = u; }), document.fonts.load('60px "Bowlby One"'), document.fonts.load('600 40px Figtree')]);
+  x.drawImage(im, 0, 0, 1080, 850); URL.revokeObjectURL(u); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(0, 790, 1080, 700, 70); x.fill();
+  x.fillStyle = '#231815'; x.textAlign = 'center';
+  const past = (s, f, m, y) => { let z = m; do { x.font = f.replace('#', z); z -= 2; } while (x.measureText(s).width > 940 && z > 26); x.fillText(s, 540, y); };
+  past('Speurtocht bij ' + t.naam, '#px "Bowlby One"', 84, 930); past('Kom je mee de schat zoeken?', '600 #px Figtree', 48, 1012);
+  if (wanneer) { x.fillStyle = h.acc; x.beginPath(); x.roundRect(90, 1062, 900, 116, 36); x.fill(); x.fillStyle = '#fff'; past(wanneer, '800 #px Figtree', 46, 1136); }
+  x.fillStyle = '#6A5C57'; past('Gemaakt met de gratis app Schat in Huis', '600 #px Figtree', 32, 1244); past(ADRES.replace('https://', ''), '600 #px Figtree', 30, 1290);
+  return new Promise(ok => c.toBlob(b => ok(new File([b], 'uitnodiging-speurtocht.png', { type: 'image/png' })), 'image/png'));
+}
+async function toonKaart() { const t = tocht(st.id), w = $('wanneer'), im = $('kaartje'); try { kaart = await maakKaart(t, w ? w.value.trim() : ''); if ($('kaartje') === im) { if (im.src) URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(kaart); im.hidden = false; } } catch (e) { kaart = null; } }
+
 let vorige;
-function openBlad(h) { vorige = document.activeElement; blad.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="bk">${h}</div>`; blad.hidden = false; app.inert = true; blad.querySelector('button').focus({ preventScroll: true }); }
+function openBlad(h) { vorige = document.activeElement; blad.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="bk">${h}</div>`; blad.hidden = false; app.inert = true; blad.querySelector("button").focus({ preventScroll: true }); }
 function sluit() { blad.hidden = true; app.inert = false; if (vorige && vorige.isConnected) vorige.focus({ preventScroll: true }); }
 function ouderBlad() {
   const g = st.spel, t = nu(), id = t.plekken[g.i]; stil();
@@ -309,6 +332,9 @@ function ouderBlad() {
 
 /* ---------- wat elke knop doet ---------- */
 const A = {
+  deel() { delen({ title: 'Schat in Huis', text: 'Hiermee maak je een speurtocht door je eigen huis, leuk voor een kinderfeestje. Gratis en zonder printer:', url: ADRES }); },
+  nodig() { const t = tocht(st.id); kaart = null; openBlad(`<h2 id="bk">Uitnodiging</h2><img id="kaartje" class="kaartje" alt="Uitnodiging voor de speurtocht van ${esc(t.naam)}" hidden><div><label for="wanneer">Wanneer is het?</label><input type="text" id="wanneer" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Zaterdag 9 januari, 14.00 uur" value="${esc(t.wanneer || '')}"></div>${knop('stuurkaart', 'Deel de uitnodiging')}${knop('dicht', 'Terug', 'wit')}`); toonKaart(); },
+  async stuurkaart() { await toonKaart(); const t = tocht(st.id), d = kaart && { files: [kaart], title: 'Speurtocht bij ' + t.naam }; if (d && navigator.canShare && navigator.canShare(d)) return delen(d); if (kaart) { const a = document.createElement('a'); a.href = URL.createObjectURL(kaart); a.download = kaart.name; a.click(); toast('De uitnodiging is bewaard als afbeelding.'); } },
   uitleg() { toonUitleg(); }, uitlegdicht() { uitleg.hidden = true; uitleg.innerHTML = ''; app.inert = false; st.uitleg = 1; bewaar(); app.focus({ preventScroll: true }); },
   uitlegverder() { const d = uitleg.querySelector('.dia'), n = diaNu(); if (n > 2) return A.uitlegdicht(); tikje(); d.scrollTo({ left: (n + 1) * d.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
   nieuw() { st.maak = st.maak && !st.maak.id && (st.maak.naam || st.maak.plekken.length) ? st.maak : leeg(); st.stap = 0; ga('maak'); },
@@ -360,7 +386,8 @@ document.addEventListener('click', e => {
   A[b.dataset.a](b.dataset, b);
 });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; if (f && voegToe(f)) { toonScherm(); $(f).focus(); } });
-document.addEventListener('input', e => { if (e.target.id === 'naam') { st.maak.naam = e.target.value; bewaar(); } });
+let kt;
+document.addEventListener('input', e => { if (e.target.id === 'naam') { st.maak.naam = e.target.value; bewaar(); } if (e.target.id === 'wanneer') { tocht(st.id).wanneer = e.target.value; bewaar(); clearTimeout(kt); kt = setTimeout(toonKaart, 500); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'naam') e.target.blur(); if (e.key === 'Escape') { if (!blad.hidden) sluit(); else if (!cam.hidden) dichtCam(); else if (!uitleg.hidden) A.uitlegdicht(); } });
 // Het slotje: even vasthouden, zodat kinderen er niet zomaar in komen.
 let timer, lang = false;
@@ -385,6 +412,9 @@ function startKlaar() {
     if (!st.uitleg) toonUitleg();
   }, Math.max(0, 2000 - performance.now()));
 }
+// Vanaf de tips-pagina's: ?thema=ridders opent meteen een nieuwe speurtocht in dat thema.
+const wens = new URLSearchParams(location.search).get('thema');
+if (wens && TH.some(t => t.id === wens)) { st.maak = Object.assign(leeg(), { thema: wens }); st.stap = 0; st.waar = 'maak'; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 openDb().then(() => { if (st.spel && st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; toonScherm(); if (st.waar === 'spel') wakker(true); startKlaar(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !ingebed) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

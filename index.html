@@ -2,10 +2,15 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Schat in Huis app</title>
+<title>Schat in Huis: gratis speurtocht-app voor thuis</title>
 <meta name="claude:search" content="Dutch phone app for a treasure hunt at home. A parent picks one of twelve themes and photographs hiding places; children solve riddles, take a photo at each spot and earn stars until they reach the treasure. Illustrated cartoon worlds with white sheets. Also: speurtocht, scavenger hunt, birthday party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
+<meta name="description" content="Maak in tien minuten een speurtocht door je eigen huis. Kinderen kraken raadsels, maken foto’s en zoeken de schat. Gratis, zonder printer en zonder account.">
+<link rel="canonical" href="https://casklomp-web.github.io/schat-in-huis/">
+<meta property="og:type" content="website"><meta property="og:locale" content="nl_NL"><meta property="og:url" content="https://casklomp-web.github.io/schat-in-huis/">
+<meta property="og:title" content="Schat in Huis: een speurtocht door je eigen huis">
+<meta property="og:description" content="Gratis app voor een kinderfeestje of regenmiddag. Zonder printer.">
+<meta property="og:image" content="https://casklomp-web.github.io/schat-in-huis/img/delen.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFC629">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +21,7 @@
 <link rel="icon" type="image/svg+xml" href="img/logo.svg">
 <link rel="manifest" href="manifest.json">
 <link rel="preload" href="fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 <div id="laden" role="status" aria-label="Schat in Huis wordt geladen">
@@ -25,6 +30,7 @@
 <b>Schat in Huis</b>
 <div class="spoor" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke="#C02A17" stroke-width="6" stroke-linecap="round"/></svg></div>
 </div>
+<noscript><p>Zet JavaScript aan om de app te gebruiken, of lees de <a href="tips/">tips voor een speurtocht in huis</a>.</p></noscript>
 <main id="app" tabindex="-1" inert></main>
 <div id="uitleg" role="dialog" aria-modal="true" aria-label="Zo werkt het" hidden></div>
 <div id="cam" hidden></div>
@@ -32,9 +38,9 @@
 <div id="blad" hidden></div>
 <div id="hulp" class="vh" role="status" aria-live="polite"></div>
 <canvas id="feest" aria-hidden="true"></canvas>
-<script src="tekeningen.js?v=5"></script>
-<script src="themas.js?v=5"></script>
-<script src="teksten.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="tekeningen.js?v=6"></script>
+<script src="themas.js?v=6"></script>
+<script src="teksten.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
