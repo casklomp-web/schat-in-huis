@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Printen: Schat in Huis</title>
+<style>
+@font-face{font-family:"Bowlby One";src:url(fonts/bowlby-one.woff2) format("woff2")}@font-face{font-family:"Figtree";src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900}
+*{box-sizing:border-box}body{margin:0;background:#EFE7E1;color:#231815;font:500 17px/1.4 Figtree,sans-serif}h1,h2{font:400 26px/1.15 "Bowlby One",sans-serif;margin:0}
+nav{background:#fff;padding:16px;display:grid;gap:12px;max-width:760px;margin:0 auto}nav div{display:flex;flex-wrap:wrap;gap:8px}nav a,nav button,select{font:800 16px Figtree,sans-serif;color:inherit;text-decoration:none;border:2px solid #E7DFDA;background:#fff;border-radius:14px;padding:11px 14px;min-height:46px}nav a[aria-current]{background:#FFEDBD;border-color:#C02A17}nav button{background:#C02A17;color:#fff;border-color:#C02A17}nav p{margin:0}
+.blad{width:210mm;height:296mm;background:#fff;margin:14px auto;position:relative;overflow:hidden;padding:12mm}.blad svg{display:block}.klein{font-size:11pt;color:#6A5C57}
+.schaal{transform-origin:0 0}
+@page{size:A4;margin:0}@media print{nav{display:none}body{background:#fff}.blad{margin:0;break-after:page;transform:none!important}.schaal{transform:none!important;height:auto!important}}
+</style></head><body><nav><h1>Om te printen</h1><div id="soort"></div><div><select id="thema" aria-label="Thema"></select><button id="print">Printen</button><a href="./">Terug naar de app</a></div><p id="uitleg"></p></nav><div id="vel" class="schaal"></div>
+<script src="tekeningen.js"></script><script src="themas.js"></script><script src="figuren.js"></script><script src="film.js"></script><script src="teksten.js"></script><script src="print.js"></script></body></html>

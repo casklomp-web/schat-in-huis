@@ -7,6 +7,7 @@ const UIT = {
   piep: { titel: 'Kiekeboe!', uitleg: ['Tik hem aan', 'Tik hem aan als hij tevoorschijn komt', 'Tik hem snel aan, maar niet de verkeerde'] },
   na: { titel: 'Doe het na', uitleg: ['Kijk goed en tik ze na', 'Onthoud wie er zingt en tik ze na', 'Onthoud de hele rij'] },
   zaklamp: { titel: 'Het licht is uit!', uitleg: ['Schijn met je vinger en tik op de ster', 'Schijn rond en tik op alle sterren', 'Schijn rond en tik op de sterren. Ze sluipen weg!'] },
+  cijfers: { titel: 'De kluiscode', uitleg: Array(3).fill('Welke cijfers heb je verdiend? Tik ze op volgorde in.') },
   slot: { titel: 'Kraak het slot', uitleg: ['Tik als het pijltje in het groen staat', 'Tik als het pijltje in het groen staat', 'Tik als het pijltje in het groen staat. Het gaat steeds sneller'] }
 };
 const sterSvg = `<svg viewBox="-13 -13 26 26">${F.ster(0, 0, 1)}</svg>`;
@@ -16,18 +17,18 @@ let bezig = null;
 // ctx: el, soort, lft, thema (met wereld), figId, vriendjes, wie, toon, lees, klaar(gelukt)
 function start(c) {
   const n = NIV[c.lft] || 0, u = UIT[c.soort], op = []; let punten = 0, doel = 5, af = false, raf = 0;
-  c.el.innerHTML = `<div class="spelvlak"><div class="achter">${c.thema.wereld(0)}</div><header><button class="over" data-s="over">Overslaan</button><div class="stand" role="status"></div></header><div class="spelkop"><h1 tabindex="-1">${u.titel}</h1><p>${c.wie ? `${c.wie} ` : ''}${u.uitleg[n]}</p></div><div class="veld ${c.soort}"></div></div>`;
+  c.el.innerHTML = `<div class="spelvlak"><div class="achter">${c.thema.wereld(0)}</div><header><button class="rond" data-s="pauze" aria-label="Pauze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 5V19M16 5V19"/></svg></button><button class="over" data-s="over">Overslaan</button><div class="stand" role="status"></div></header><div class="spelkop"><h1 tabindex="-1">${u.titel}</h1><p>${c.wie ? `${c.wie} ` : ''}${u.uitleg[n]}</p></div><div class="veld ${c.soort}"></div></div>`;
   c.el.hidden = false; const veld = c.el.querySelector('.veld'), stand = c.el.querySelector('.stand'); c.el.querySelector('h1').focus({ preventScroll: true });
   const toonStand = () => { stand.setAttribute('aria-label', `${punten} van ${doel}`); stand.innerHTML = `<i style="transform:scaleX(${punten / doel})"></i><b>${punten} van ${doel}</b>`; };
   const na = (f, ms) => { const t = setTimeout(f, ms); op.push(() => clearTimeout(t)); return t; };
   const luister = (o, e, f, x) => { o.addEventListener(e, f, x); op.push(() => o.removeEventListener(e, f, x)); };
   const weg = () => { cancelAnimationFrame(raf); op.forEach(f => f()); c.el.hidden = true; c.el.innerHTML = ''; bezig = null; };
   const einde = goed => { if (af && goed !== 'nu') return; af = true; cancelAnimationFrame(raf); weg(); c.klaar(goed === 'nu'); };
-  const gewonnen = () => { if (af) return; af = true; cancelAnimationFrame(raf); c.toon([523, 659, 784, 1047]); veld.insertAdjacentHTML('beforeend', `<div class="gewonnen" role="status"><div class="bonus">${sterSvg}</div><b>${c.soort === 'slot' ? 'Open!' : 'Bonusster!'}</b></div>`); na(() => einde('nu'), c.soort === 'slot' ? 1900 : 1700); };
+  const gewonnen = () => { if (af) return; af = true; cancelAnimationFrame(raf); c.toon([523, 659, 784, 1047]); veld.insertAdjacentHTML('beforeend', `<div class="gewonnen" role="status"><div class="bonus">${sterSvg}</div><b>${/slot|cijfers/.test(c.soort) ? 'Klik! Open' : 'Bonusster!'}</b></div>`); na(() => einde('nu'), /slot|cijfers/.test(c.soort) ? 1300 : 1700); };
   const punt = (d = 1) => { punten = Math.max(0, punten + d); toonStand(); if (punten >= doel) gewonnen(); };
-  luister(c.el, 'click', e => { if (e.target.closest('[data-s=over]')) einde(false); });
+  luister(c.el, 'click', e => { if (e.target.closest('[data-s=over]')) einde(false); else if (e.target.closest('[data-s=pauze]')) { af = true; weg(); c.pauze(); } });
   const lus = f => { let v = performance.now(); const t = nu => { if (af) return; raf = requestAnimationFrame(t); const d = Math.min(.05, (nu - v) / 1000); v = nu; if (!document.hidden) f(d, nu / 1000); }; raf = requestAnimationFrame(t); };
-  const S = { vang, piep, na: naDoen, zaklamp, slot }[c.soort]; S(); toonStand(); bezig = weg;
+  const S = { vang, piep, na: naDoen, zaklamp, slot, cijfers }[c.soort]; S(); toonStand(); bezig = weg;
 
   function vang() {
     doel = [6, 10, 14][n]; const B = () => veld.clientWidth, H = () => veld.clientHeight, dingen = []; let x = .5, mik = .5, wacht = .3, zijn = 0;
@@ -68,13 +69,18 @@ function start(c) {
     luister(veld, 'click', e => { if (e.detail) return; const o = l.find(q => q.b === e.target.closest('button')); if (o) pak(o); });
     if (n > 1) lus((d, t) => l.forEach(o => { if (o.op) return; o.x = Math.max(.08, Math.min(.92, o.x + Math.cos(t + o.f) * d * .07)); o.y = Math.max(.08, Math.min(.92, o.y + Math.sin(t * 1.3 + o.f) * d * .07)); o.b.style.left = o.x * 100 + '%'; o.b.style.top = o.y * 100 + '%'; }));
   }
+  function cijfers() {
+    const code = c.code; doel = code.length; let fout = 0;
+    veld.innerHTML = `<div class="kluis"><div class="vakjes">${code.map(() => '<b></b>').join('')}</div><div class="toetsen">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<button data-c="${i}">${i}</button>`).join('')}</div><p role="status"></p></div>`; const v = [...veld.querySelectorAll('.vakjes b')], p = veld.querySelector('p');
+    luister(veld, 'click', e => { const b = e.target.closest('[data-c]'); if (!b || af) return; if (+b.dataset.c === code[punten]) { v[punten].textContent = b.dataset.c; c.toon([523 + punten * 90]); punt(); } else { fout++; c.toon([220, 175]); b.classList.remove('nee'); void b.offsetWidth; b.classList.add('nee'); p.textContent = fout > 2 ? `Hint: het volgende cijfer is ${code[punten]}` : fout > 1 ? `Hint: het is ${code[punten] > 5 ? 'hoger dan 5' : 'lager dan 6'}` : 'Mis! Denk terug aan de plek.'; } if (fout > 2 && +b.dataset.c === code[punten - 1]) p.textContent = ''; });
+  }
   function slot() {
     doel = 3; let hoek = 0, zone = 1, breed = [1.9, 1.25, .85][n], snel = [1.5, 2.3, 3][n], richt = 1;
     const boog = () => { const a = zone - breed / 2, b = zone + breed / 2, q = z => `${(100 + 74 * Math.sin(z)).toFixed(1)} ${(100 - 74 * Math.cos(z)).toFixed(1)}`; veld.querySelector('.zone').setAttribute('d', `M${q(a)}A74 74 0 0 1 ${q(b)}`); };
     veld.innerHTML = `<button class="slotknop" aria-label="Tik als het pijltje in het groen staat"><svg viewBox="0 0 200 200" fill="none" stroke="${K}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="100" cy="100" r="92" fill="#C98B55"/><circle cx="100" cy="100" r="74" stroke="#fff" stroke-width="22"/><path class="zone" stroke="#3FA34D" stroke-width="22" stroke-linecap="butt"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="86"/><g class="wijzer"><path d="M100 100V34" stroke-width="9"/><path d="M100 14L112 40H88Z" fill="#E8412A" stroke-width="4"/></g><circle cx="100" cy="100" r="34" fill="#FFC629"/><path d="M100 88a9 9 0 0 1 5 16l3 12h-16l3-12a9 9 0 0 1 5-16z" fill="${K}" stroke="none"/></svg></button><div class="grotekist"><svg viewBox="-60 -110 120 120" fill="none" stroke="${K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${F.kist()}</svg></div>`;
     const w = veld.querySelector('.wijzer'), knop = veld.querySelector('.slotknop'); boog();
     lus(d => { hoek = (hoek + richt * snel * d + TAU) % TAU; w.setAttribute('transform', `rotate(${hoek * 360 / TAU} 100 100)`); });
-    const tik = e => { if (af || e.target.closest('.over')) return; e.preventDefault(); const v = Math.abs(((hoek - zone + Math.PI * 3) % TAU) - Math.PI); knop.classList.remove('raak', 'mis'); void knop.offsetWidth; if (v <= breed / 2 + .12) { knop.classList.add('raak'); c.toon([392 + punten * 130, 523 + punten * 130], .08); zone = (zone + 1.8 + Math.random() * 2) % TAU; richt *= n ? -1 : 1; snel *= 1.15; boog(); punt(); if (af) veld.querySelector('.kistje').classList.add('open'); } else { knop.classList.add('mis'); c.toon([220]); } };
+    const tik = e => { if (af || e.target.closest('.over,.rond')) return; e.preventDefault(); const v = Math.abs(((hoek - zone + Math.PI * 3) % TAU) - Math.PI); knop.classList.remove('raak', 'mis'); void knop.offsetWidth; if (v <= breed / 2 + .12) { knop.classList.add('raak'); c.toon([392 + punten * 130, 523 + punten * 130], .08); zone = (zone + 1.8 + Math.random() * 2) % TAU; richt *= n ? -1 : 1; snel *= 1.15; boog(); punt(); if (af) veld.querySelector('.kistje').classList.add('open'); } else { knop.classList.add('mis'); c.toon([220]); } };
     luister(c.el, 'pointerdown', tik); luister(knop, 'click', e => { if (e.detail === 0) tik(e); });
   }
 }
