@@ -53,14 +53,12 @@ const bg = u => `background-image:url(&quot;${u}&quot;)`;
 
 /* ---------- geluid, stem, scherm aan ---------- */
 let ac;
-function toon(r, g = 0.13) {
-  if (!st.geluid) return;
-  try {
-    wek();
-    r.forEach((f, i) => { const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + i * g; o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.22, t + 0.015); v.gain.exponentialRampToValueAtTime(0.0001, t + g * 1.7); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + g * 1.8); });
-  } catch (e) {}
-}
-const goed = () => toon([523, 659, 784]), mis = () => toon([233, 196], 0.16), tikje = () => toon([660], 0.06), klaar = () => toon([523, 659, 784, 1047, 784, 1047], 0.15);
+let geluidjes = 0; // telt mee, zodat een knop alleen tikt als er verder niets klinkt
+function toon(r, g = 0.13) { if (!st.geluid) return; geluidjes++; try { Muziek.toon(wek(), r, g); } catch (e) {} }
+// Geluidjes met karakter uit muziek.js: knop, goed, fout, foto, gevonden, sterren, kaartstuk, kist1 tot kist3, klaar.
+const effect = (n, x) => { if (!st.geluid) return; geluidjes++; try { Muziek.uit(wek()); Muziek.doe(n, x); } catch (e) {} };
+const vanzelf = n => { if (ac && ac.state === 'running') effect(n); }; // zonder tik: alleen als het geluid al aan mag
+const goed = () => effect('goed'), mis = () => effect('fout'), tikje = () => effect('knop'), klaar = () => effect('klaar');
 // Voorlezen: vooraf ingesproken fragmenten uit de map stem/, dus geen computerstem van de telefoon.
 const kanPraten = !!(window.AudioContext || window.webkitAudioContext);
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // ook hoorbaar als de iPhone op stil staat
@@ -70,21 +68,37 @@ const MAN_KLAAR = false, NIEUW_KLAAR = false;
 const isEr = id => NIEUW_KLAAR || !/^(prinses|race|zeemeermin|brandweer)-/.test(id) && ( id.includes('/') || !/-hoi$|^f-|^e-|^q-|^a-(vang|piep|zaklamp|na|slot|cijfers|hallo|help|foto|kijk|smiley|beurt|gevonden2|top|k(gat|puzzel|tweeling))$/.test(id));
 const stemMap = w => (w || (MAN_KLAAR ? st.stem : 'vrouw')) === 'man' ? 'stem-man/' : 'stem/';
 const stemmen = new Map(); let praat = 0, bronnen = [];
-const wek = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); return ac; };
+const wek = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (ac.state === 'running') hoor(); }; } if (ac.state !== 'running') Promise.resolve(ac.resume()).catch(() => {}); return ac; };
 function stem(id) {
   const u = id.includes('/') ? id : stemMap() + id;
   if (!stemmen.has(u)) stemmen.set(u, fetch(u + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, nee) => ac.decodeAudioData(b, ok, nee))).catch(() => { stemmen.delete(u); return null; }));
   return stemmen.get(u);
 }
-const muziek = (th, sp = 0) => { if (st.muziek === false || !st.geluid || !ac || ac.state !== 'running') return Muziek.stop(); try { Muziek.speel(ac, th, sp); if (bronnen.length) Muziek.zacht(true); } catch (e) {} };
+// Muziek: uit, zacht of gewoon. Oude waarde false = uit, true of niets = gewoon.
+const muziekStand = () => st.muziek === false || st.muziek === 'uit' ? 0 : st.muziek === 'zacht' ? 1 : 2;
+const muziek = (th, sp = 0, laag = 'vol') => { if (!muziekStand() || !st.geluid || document.hidden || !ac || ac.state !== 'running') return Muziek.stop(); try { Muziek.stand(muziekStand()); Muziek.speel(ac, th, sp, laag); } catch (e) {} };
+let filmSp = -1; // hoe ver de film is, -1 = gepauzeerd
+// Welke muziek hoort bij dit moment? Verandert er niets, dan speelt alles gewoon door.
+function hoor() {
+  const l = $('laden'), w = st.waar, g = st.spel; if (l && !l.classList.contains('weg')) return;
+  if (!uitleg.hidden) return filmSp < 0 ? Muziek.stop() : muziek('film', filmSp);
+  const t = w === 'maak' ? st.maak : w === 'snel' ? st.vlug : /spel|einde|kaart|schat$/.test(w) ? g && tocht(g.id) : /tocht|geef|album/.test(w) ? tocht(st.id) : null;
+  if (w === 'atelier') return muziek('atelier'); if (!t) return muziek('huis', 0, w === 'ouders' ? 'rustig' : 'vol');
+  if (!game.hidden) return muziek(t.thema, .6, game.querySelector('.terugblik') ? 'vol' : 'druk');
+  if (w === 'schat' && !(g.tik > 2)) return g.tik === 2 ? Muziek.stop() : muziek('spannend', g.tik ? .9 : .2); // trommel, dan stilte, en bij de derde tik de uitbarsting
+  const ver = g && /spel|kaart/.test(w) ? g.i / Math.max(1, t.plekken.length - 1) : .2, rust = w === 'tocht' || (w === 'maak' && st.stap > 0) || (w === 'spel' && g.fase !== 'goed');
+  muziek(t.thema, w === 'spel' ? ver * .5 : ver, rust ? 'rustig' : 'vol');
+}
+// De telefoon geeft pas geluid na een tik. Dit wekt hem bij de eerste tik, en ook na een telefoontje.
+for (const x of ['touchend', 'click', 'keydown']) document.addEventListener(x, () => { if (kanPraten && st.geluid && (!ac || ac.state !== 'running')) try { wek(); } catch (e) {} }, true);
 const knopPraat = aan => { Muziek.zacht(aan); document.documentElement.classList.toggle('spreekt', aan); document.querySelectorAll('[data-a^=lees]').forEach(b => b.classList.toggle('praat', aan)); };
 async function zeg(ids, wacht = 0.05) {
   if (!kanPraten || !st.geluid) return;
   ids = ids.filter(isEr); if (!ids.length) return;
   stil(); leest = ids.join(); const beurt = praat; try { wek(); } catch (e) { return; }
   const l = (await Promise.all(ids.map(stem))).filter(Boolean); if (beurt !== praat || !l.length) return;
-  let t = ac.currentTime + wacht; knopPraat(true);
-  l.forEach((b, i) => { const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(t); t += b.duration + 0.35; bronnen.push(s); if (i === l.length - 1) s.onended = () => { if (beurt === praat) { bronnen = []; knopPraat(false); } }; });
+  let t = ac.currentTime + wacht; Muziek.uit(ac); knopPraat(true);
+  l.forEach((b, i) => { const s = ac.createBufferSource(); s.buffer = b; s.connect(Muziek.uit(ac)); s.start(t); t += b.duration + 0.35; bronnen.push(s); if (i === l.length - 1) s.onended = () => { if (beurt === praat) { bronnen = []; knopPraat(false); } }; });
 }
 function stil() { praat++; bronnen.forEach(s => { try { s.onended = null; s.stop(); } catch (e) {} }); bronnen = []; knopPraat(false); }
 let leest = '';
@@ -98,7 +112,7 @@ async function zetKlaar(t) {
 }
 let wl;
 async function wakker(aan) { try { if (aan && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } else if (!aan && wl) { await wl.release(); wl = null; } } catch (e) { wl = null; } }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { stil(); Muziek.stop(); } else if (/spel|kaart/.test(st.waar)) wakker(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stil(); Muziek.stop(.03); if (ac) setTimeout(() => { if (document.hidden) ac.suspend().catch(() => {}); }, 250); return; } if (ac) { wek(); hoor(); } if (/spel|kaart/.test(st.waar)) wakker(true); });
 
 /* ---------- foto's vergelijken ---------- */
 let werker, beurt = 0; const wacht = new Map();
@@ -292,7 +306,7 @@ function album(t, s, tekst, onder, a, kop) {
 /* ---------- de openingsfilm ---------- */
 const uitleg = $('uitleg'), game = $('game');
 const zacht = (r, i) => { if (st.geluid && ac && ac.state === 'running') { if (NIEUW_KLAAR) zeg(['f-' + i], .1); } }; // pas muziek als er al getikt is, eerder mag niet van de telefoon
-function toonUitleg() { uitleg.hidden = false; app.inert = true; Film.speel({ el: uitleg, noten: zacht, muziek: (aan, sp) => aan ? muziek('film', sp) : Muziek.stop(), effect: r => { if (ac && ac.state === 'running') toon(r[0], r[1]); }, overslaan: st.film !== 'aan', klaar: weg => { st.film = weg ? 'uit' : 'aan'; stil(); Muziek.stop(); uitleg.hidden = true; app.inert = false; bewaar(); app.focus({ preventScroll: true }); } }); }
+function toonUitleg() { uitleg.hidden = false; app.inert = true; Film.speel({ el: uitleg, noten: zacht, muziek: (aan, sp) => { filmSp = aan ? sp : -1; hoor(); }, effect: r => { if (ac && ac.state === 'running') toon(r[0], r[1]); }, overslaan: st.film !== 'aan', klaar: weg => { st.film = weg ? 'uit' : 'aan'; stil(); uitleg.hidden = true; app.inert = false; bewaar(); app.focus({ preventScroll: true }); hoor(); } }); }
 
 /* ---------- atelier: kleuren en verkleden ---------- */
 const VERF = ['#E8412A', '#F08A24', '#FFC629', '#86C06A', '#2C6E2F', '#5BB8F0', '#1F4E9C', '#B57BE0', '#FF8FC4', '#8A4B22', '#231815', '#FFFFFF'], VERFNAAM = ['rood', 'oranje', 'geel', 'lichtgroen', 'groen', 'lichtblauw', 'blauw', 'paars', 'roze', 'bruin', 'zwart', 'wit'];
@@ -332,9 +346,9 @@ const SCHAT = {
 /* ---------- schatkaart ---------- */
 const tekenKaart = (t, g, loop) => Verhaal.kaart({ thema: thema(t.thema), icoon: id => eigen(id) ? EIGEN : D.ICON[id], plekken: t.plekken, i: g.i, loop });
 function kaartLoop() {
-  const g = st.spel, el = app.querySelector('.schatkaart'); if (!el) return; Muziek.doe('kraa');
+  const g = st.spel, el = app.querySelector('.schatkaart'); if (!el) return; vanzelf('kraa');
   const kn = app.querySelector('.voet .knop'), los = el.classList.contains('metstuk'); if (los) kn.style.visibility = 'hidden';
-  setTimeout(() => { if (el.isConnected) Verhaal.leg(el, () => { if (los) { toon([392, 587], .08); kn.style.visibility = ''; el.classList.remove('metstuk'); } Verhaal.loop(el, () => Muziek.doe('stap'), () => { g.gezien = g.i + 1; Muziek.doe('fladder'); bewaar(); }); }); }, los ? 60 : 900);
+  setTimeout(() => { if (el.isConnected) Verhaal.leg(el, () => { if (los) { vanzelf('kaartstuk'); kn.style.visibility = ''; el.classList.remove('metstuk'); } Verhaal.loop(el, () => vanzelf('stap'), () => { g.gezien = g.i + 1; vanzelf('fladder'); bewaar(); }); }); }, los ? 60 : 900);
   zeg([`e-${(g.lijn || 0) % 3}-${g.i === 0 ? 'begin' : g.i === nu().plekken.length - 1 ? 'bijna' : (g.i - 1) % 6}`], .5);
 }
 
@@ -346,9 +360,8 @@ const SPEL = ['vang', 'piep', 'zaklamp', 'na'];
 const vrienden = t => { const l = TH.map(x => x.id), i = l.indexOf(t.thema); return [3, 5, 8].map(j => l[(i + j) % l.length]); };
 function speelSpel(soort, klaar) {
   const g = st.spel, t = nu(), w = t.kids.length ? wie(t, g.i + 1 + (g.bonus || 0)) : null; stil(); app.inert = true;
-  muziek(t.thema, .6);
-  Spelletje.start({ el: game, soort, code: soort === 'cijfers' ? codeVan(t) : null, pauze: () => { app.inert = false; g.game = null; A.pauze(); }, lft: t.lft, thema: thema(t.thema), figId: t.thema, vriendjes: vrienden(t), namen: Object.fromEntries(TH.map(x => [x.id, T.figuur[x.id][0]])), spullen: P.PLACES.map(p => p.id), wie: w ? `<b>${esc(w.n)}</b> speelt.` : '', toon, klaar: goed => { app.inert = false; if (goed && !/slot|cijfers/.test(soort)) g.bonus = (g.bonus || 0) + 1; bewaar(); klaar(); } });
-  zeg(['a-' + soort], .3);
+  Spelletje.start({ el: game, soort, code: soort === 'cijfers' ? codeVan(t) : null, pauze: () => { app.inert = false; g.game = null; hoor(); A.pauze(); }, lft: t.lft, thema: thema(t.thema), figId: t.thema, vriendjes: vrienden(t), namen: Object.fromEntries(TH.map(x => [x.id, T.figuur[x.id][0]])), spullen: P.PLACES.map(p => p.id), wie: w ? `<b>${esc(w.n)}</b> speelt.` : '', toon, klaar: goed => { app.inert = false; if (goed && !/slot|cijfers/.test(soort)) g.bonus = (g.bonus || 0) + 1; bewaar(); klaar(); } });
+  hoor(); zeg(['a-' + soort], .3);
 }
 
 /* ---------- raadsels ---------- */
@@ -408,7 +421,7 @@ function toonScherm(r = '') {
   if (r) app.focus({ preventScroll: true });
   bewaar();
 }
-const ga = (w, r = 'in') => { fout = ''; stil(); if ($('toast')) $('toast').remove(); st.waar = w; toonScherm(r); if (/geef|kaart|einde/.test(w)) { const t = w === 'geef' ? tocht(st.id) : nu(); muziek(t.thema, w === 'kaart' ? st.spel.i / (t.plekken.length - 1) : 0); } else Muziek.stop(); if (w === 'kaart') kaartLoop(); };
+const ga = (w, r = 'in') => { fout = ''; stil(); if ($('toast')) $('toast').remove(); st.waar = w; toonScherm(r); hoor(); if (w === 'kaart') kaartLoop(); };
 // De terugknop van de telefoon gaat een scherm terug in plaats van de app uit.
 const TERUG = { ouders: 'naarbegin', atelier: 'atelierterug', tocht: 'naarbegin', snel: 'naarbegin', kamer: 'naarbegin', geef: 'naartocht', maak: 'maakterug', spel: 'pauze', kaart: 'pauze', schat: 'pauze', einde: 'eindklaar' };
 const houvast = () => { try { if (!(history.state && history.state.app)) history.pushState({ app: 1 }, ''); } catch (e) {} };
@@ -426,8 +439,8 @@ const leesIds = () => { const t = nu(), i = st.spel.i, q = puzzel(t, i); return 
 const autoLees = () => { if (nu().lft === '4-5') zeg(leesIds(), 0.3); };
 const opgelost = () => { st.spel.op = true; goed(); toonScherm(); if (nu().lft === '4-5') zeg(['a-ren'], 0.45); hulp.textContent = 'Opgelost'; };
 function gevonden(s) {
-  const g = st.spel, t = nu(), l = g.i === t.plekken.length - 1; g.sterren[g.i] = s; g.fase = 'goed'; ga('spel'); if (l) { klaar(); confetti('spel'); } else goed();
-  zeg(l ? ['a-schat'] : [pak(NIEUW_KLAAR ? ['a-gevonden', 'a-gevonden3', 'a-gevonden2', 'a-top'] : ['a-gevonden', 'a-gevonden3'], g.i)].concat(t.lft === '4-5' ? taakNr(t, g.i) : []), l ? 0.95 : 0.45);
+  const g = st.spel, t = nu(), l = g.i === t.plekken.length - 1; g.sterren[g.i] = s; g.fase = 'goed'; ga('spel'); if (l) { klaar(); confetti('spel'); } else effect('gevonden', s);
+  zeg(l ? ['a-schat'] : [pak(NIEUW_KLAAR ? ['a-gevonden', 'a-gevonden3', 'a-gevonden2', 'a-top'] : ['a-gevonden', 'a-gevonden3'], g.i)].concat(t.lft === '4-5' ? taakNr(t, g.i) : []), l ? 2.4 : 1.4);
 }
 let laatste = null; // de laatste foto van het kind: keurt een ouder hem goed, dan leert de app ervan
 function kidFoto() {
@@ -528,7 +541,7 @@ const A = {
   uitleg() { try { wek(); } catch (e) {} toonUitleg(); },
   hoi(d, el) { const t = st.waar === 'snel' ? st.vlug : /spel|einde|kaart|schat$/.test(st.waar) ? nu() : tocht(st.id); el.classList.remove('spring'); void el.offsetWidth; el.classList.add('spring'); tikje(); if (NIEUW_KLAAR) zeg([t.thema + '-hoi']); },
   snel() { st.vlug = Object.assign(leeg(), { thema: pak(TH.filter(x => isEr(x.id + '-v0')), Math.floor(Math.random() * 99)).id, plekken: snelleRoute(), naam: (st.vlug && st.vlug.naam) || '', lft: (st.vlug && st.vlug.lft) || '6-7' }); ga('snel'); },
-  anders() { const i = TH.findIndex(t => t.id === st.vlug.thema); st.vlug.thema = TH[(i + 1) % TH.length].id; tikje(); toonScherm(); },
+  anders() { const i = TH.findIndex(t => t.id === st.vlug.thema); st.vlug.thema = TH[(i + 1) % TH.length].id; tikje(); hoor(); toonScherm(); },
   omdraaien() { A.snel(); Object.assign(st.vlug, { om: true, naam: '', lft: '8-10' }); toonScherm(); },
   routeanders() { st.vlug.plekken = snelleRoute(); tikje(); toonScherm(); },
   vlft(d) { st.vlug.lft = d.id; tikje(); toonScherm(); },
@@ -538,18 +551,18 @@ const A = {
   },
   stemkeuze() {
     const kaart = (w, n) => { const kan = w === 'vrouw' || MAN_KLAAR, aan = st.geluid && (MAN_KLAAR ? st.stem || 'vrouw' : 'vrouw') === w; return `<div class="stemkaart ${aan ? 'aan' : ''}"><button class="rond" data-a="proefstem" data-w="${w}" aria-label="Luister naar de ${n.toLowerCase()}">${I.luid}</button><span><b>${n}</b><small>${kan ? 'Leest alles voor' : 'Je kunt al luisteren. Kiezen kan zodra alles is ingesproken.'}</small></span>${kan ? `<button class="kies" data-a="kiesstem" data-w="${w}" aria-pressed="${aan}">${aan ? I.vink : 'Kies'}</button>` : ''}</div>`; };
-    openBlad(`<h2 id="bk">Wie leest er voor?</h2>${kaart('vrouw', 'Vrouwenstem')}${kaart('man', 'Mannenstem')}<button class="balk" data-a="muziekaan" role="switch" aria-checked="${st.muziek !== false}">Muziek<b class="schuif ${st.muziek !== false ? 'aan' : ''}"></b></button>${knop('geenstem', st.geluid ? 'Zet stem en geluid uit' : 'Zet stem en geluid aan', 'wit')}${knop('dicht', 'Klaar')}`);
+    openBlad(`<h2 id="bk">Wie leest er voor?</h2>${kaart('vrouw', 'Vrouwenstem')}${kaart('man', 'Mannenstem')}<div role="group" aria-labelledby="muz"><span class="label" id="muz">Muziek</span><div class="drieknop">${['Uit', 'Zacht', 'Gewoon'].map((x, i) => `<button data-a="muziekstand" data-id="${x.toLowerCase()}" aria-pressed="${muziekStand() === i}">${x}</button>`).join('')}</div></div>${knop('geenstem', st.geluid ? 'Zet stem en geluid uit' : 'Zet stem en geluid aan', 'wit')}${knop('dicht', 'Klaar')}`);
   },
   proefstem(d) { const was = st.geluid; st.geluid = true; leesOf([stemMap(d.w) + 'voorbeeld']); st.geluid = was; },
-  kiesstem(d) { st.stem = d.w; st.geluid = true; stil(); bewaar(); if (st.waar === 'begin') toonScherm(); A.stemkeuze(); zeg([stemMap(d.w) + 'voorbeeld']); if (/tocht|geef|spel/.test(st.waar)) zetKlaar(st.waar === 'spel' ? nu() : tocht(st.id)); },
-  muziekaan() { st.muziek = st.muziek === false; bewaar(); if (st.muziek === false) Muziek.stop(); A.stemkeuze(); },
-  geenstem() { st.geluid = !st.geluid; if (!st.geluid) stil(); toonScherm(); A.stemkeuze(); },
+  kiesstem(d) { st.stem = d.w; st.geluid = true; stil(); hoor(); bewaar(); if (st.waar === 'begin') toonScherm(); A.stemkeuze(); zeg([stemMap(d.w) + 'voorbeeld']); if (/tocht|geef|spel/.test(st.waar)) zetKlaar(st.waar === 'spel' ? nu() : tocht(st.id)); },
+  muziekstand(d) { st.muziek = d.id; bewaar(); hoor(); A.stemkeuze(); const b = blad.querySelector('[data-a=muziekstand][aria-pressed=true]'); if (b) b.focus({ preventScroll: true }); },
+  geenstem() { st.geluid = !st.geluid; if (!st.geluid) stil(); hoor(); toonScherm(); A.stemkeuze(); },
   smiley(d) { st.spel.smiley = +d.i; const t = nu(); if (t !== VB) t.smiley = +d.i; tikje(); toonScherm(); },
   terugblik() {
     const t = st.waar === 'einde' ? nu() : tocht(st.id), h = thema(t.thema), l = t.plekken.map((p, i) => ({ f: foto.get(kidK(t, i)), n: naam(p) })); let i = -1, klok;
     const beeldje = k => k < 0 ? `<div class="tb-tekst">${figuurSvg(t.thema, 'blij')}<h1>Het avontuur van ${esc(D.list([t.naam].concat(t.kids)))}</h1></div>` : k < l.length ? `<div class="tb-foto z${k % 3}" ${l[k].f ? `style="${bg(l[k].f.url)}"` : ''}>${l[k].f ? '' : icoon(t.plekken[k])}</div><p class="tb-naam">${esc(l[k].n)}</p>` : `<div class="tb-tekst">${figuurSvg(t.thema, 'blij')}<h1>Schat gevonden!</h1><p>${titel(kleuter(t) ? 1 : (t.album || st.spel.sterren).reduce((a, b) => a + (b || 0), 0) / (l.length * 3))}</p></div>`;
-    game.innerHTML = `<div class="terugblik" style="--z:${h.acc}"><div class="tb-vak"></div><button class="over" data-s="dicht">Sluiten</button></div>`; game.hidden = false; app.inert = true; muziek(t.thema, .7); const v = game.querySelector('.tb-vak');
-    const dicht = () => { clearTimeout(klok); game.onclick = null; game.hidden = true; game.innerHTML = ''; app.inert = false; if (st.waar !== 'einde') Muziek.stop(); }, toonB = () => { if (i > l.length) return dicht(); v.innerHTML = beeldje(i); if (i === l.length) toon([523, 659, 784, 1047], .1); i++; klok = setTimeout(toonB, i > l.length ? 3800 : 2600); };
+    game.innerHTML = `<div class="terugblik" style="--z:${h.acc}"><div class="tb-vak"></div><button class="over" data-s="dicht">Sluiten</button></div>`; game.hidden = false; app.inert = true; hoor(); const v = game.querySelector('.tb-vak');
+    const dicht = () => { clearTimeout(klok); game.onclick = null; game.hidden = true; game.innerHTML = ''; app.inert = false; hoor(); }, toonB = () => { if (i > l.length) return dicht(); v.innerHTML = beeldje(i); if (i === l.length) toon([523, 659, 784, 1047], .1); i++; klok = setTimeout(toonB, i > l.length ? 3800 : 2600); };
     game.onclick = e => { if (e.target.closest('[data-s=dicht]')) dicht(); }; toonB();
   },
   ouders() { ga('ouders'); },
@@ -579,7 +592,7 @@ const A = {
   open(d) { st.id = d.id; ga('tocht'); zetKlaar(tocht(d.id)); }, naarbegin() { ga('begin', 'terug'); }, naartocht() { ga('tocht', 'terug'); }, album() { ga('album'); },
   hervat() { if (st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; ga(st.spel.eind ? 'einde' : 'spel'); wakker(true); },
   installeer() { openBlad(`<h2 id="bk">Op je beginscherm</h2><ol><li>Tik in Safari op de deelknop: het vierkantje met de pijl omhoog. Zie je hem niet, tik dan eerst op de drie puntjes.</li><li>Kies <b>Zet op beginscherm</b>. Staat het er niet, scrol dan omlaag of tik op meer.</li><li>Laat <b>Open als webapp</b> aan staan als je dat ziet, en tik op <b>Voeg toe</b>.</li></ol>${knop('dicht', 'Begrepen')}`); },
-  thema(d) { if (st.maak.thema === d.id) return; st.maak.thema = d.id; tikje(); toonScherm(); app.querySelector('.s').classList.add('nieuw'); },
+  thema(d) { if (st.maak.thema === d.id) return; st.maak.thema = d.id; tikje(); hoor(); toonScherm(); app.querySelector('.s').classList.add('nieuw'); },
   lft(d) { st.maak.lft = d.id; tikje(); toonScherm(); }, kidweg(d) { st.maak.kids.splice(+d.i, 1); toonScherm(); },
   plek(d) { const l = st.maak.plekken, i = l.indexOf(d.id); fout = ''; if (i >= 0) l.splice(i, 1); else if (l.length < 8) l.push(d.id); else fout = 'Acht plekken is het maximum. Tik er eerst een uit.'; tikje(); toonScherm(); },
   schud() { const m = st.maak, o = m.plekken.join(); for (let k = 0; k < 9 && m.plekken.join() === o; k++) m.plekken = D.makeRng(Math.random()).shuffle(m.plekken); tikje(); toonScherm(); },
@@ -611,10 +624,10 @@ const A = {
   letter(d, el) { const g = st.spel, q = puzzel(nu(), g.i), k = g.let || 0; if (d.id !== q.w[k]) return schud(el); g.let = k + 1; if (d.j) g.gebruikt = (g.gebruikt || []).concat(+d.j); if (g.let === q.w.length) opgelost(); else { tikje(); toonScherm(); } },
   kiek() { kidFoto(); }, raadsel() { st.spel.fase = 'raadsel'; ga('spel', 'terug'); }, vergelijk() { st.spel.fase = 'naast'; ga('spel'); }, tochgoed() { const t = nu(); if (laatste && t !== VB) zetFoto(refK(t, t.plekken[st.spel.i]) + '+', laatste.u, laatste.k); gevonden(2); },
   doemee() {
-    const g = st.spel, i = g.i, v = app.querySelector('.dansvak'), a = v.querySelector('.aftel'); app.querySelector('.voet').style.visibility = 'hidden'; v.classList.add('bezig'); a.hidden = false; muziek(nu().thema, 1); let n = 10;
-    const tel = () => { if (st.spel !== g || g.i !== i || !v.isConnected) return; if (n === 0) { g.gedaan = true; Muziek.stop(); goed(); return toonScherm(); } a.textContent = n--; if (!blad.hidden) n++; setTimeout(tel, 850); }; tel();
+    const g = st.spel, i = g.i, v = app.querySelector('.dansvak'), a = v.querySelector('.aftel'); app.querySelector('.voet').style.visibility = 'hidden'; v.classList.add('bezig'); a.hidden = false; muziek(nu().thema, 1, 'druk'); let n = 10;
+    const tel = () => { if (st.spel !== g || g.i !== i || !v.isConnected) return; if (n === 0) { g.gedaan = true; hoor(); goed(); return toonScherm(); } a.textContent = n--; if (!blad.hidden) n++; setTimeout(tel, 850); }; tel();
   },
-  tikkist() { const g = st.spel; g.tik = (g.tik || 0) + 1; toon([[131, 98], [165, 123], [523, 659, 784, 1047, 1319]][g.tik - 1], g.tik > 2 ? .1 : .12); if (navigator.vibrate) navigator.vibrate(g.tik > 2 ? [60, 40, 120] : 40); toonScherm(); if (g.tik > 2) { confetti('schat'); muziek(nu().thema, 1); } },
+  tikkist() { const g = st.spel; g.tik = (g.tik || 0) + 1; effect('kist' + Math.min(3, g.tik)); if (g.tik < 3) hoor(); if (navigator.vibrate) navigator.vibrate(g.tik > 2 ? [60, 40, 120] : 40); toonScherm(); if (g.tik > 2) { confetti('schat'); setTimeout(hoor, 3100); } },
   schatgevonden() { st.spel.schat = 1; A.volgende(); },
   volgende() {
     const g = st.spel, t = nu(), l = g.i === t.plekken.length - 1;
@@ -624,9 +637,9 @@ const A = {
       const niveau = (st.stickers || {})[t.thema] || 0; g.niveau = Math.min(3, niveau + 1); g.nieuw = niveau < 3; st.stickers = Object.assign({}, st.stickers, { [t.thema]: g.niveau }); g.eind = Date.now(); if (t !== VB) {
         t.album = g.sterren.map(x => x || 0); const a = Object.assign(JSON.parse(JSON.stringify(t)), { id: 'a' + g.eind, datum: g.eind, lijn: g.lijn || 0 }); t.plekken.forEach((p, i) => kopieFoto(kidK(t, i), kidK(a, i)));
         st.albums = [a].concat(st.albums || []); while (st.albums.length > 24) wisFotos(st.albums.pop().id + '/');
-      } ga('einde'); wakker(false); klaar(); confetti(); zeg(['a-einde', `e-${(g.lijn || 0) % 3}-eind`, 'a-smiley'], 1.0); } else { g.i++; nieuweBeurt(); ga('kaart'); }
+      } ga('einde'); wakker(false); klaar(); confetti(); zeg(['a-einde', `e-${(g.lijn || 0) % 3}-eind`, 'a-smiley'], 2.4); } else { g.i++; nieuweBeurt(); ga('kaart'); }
   },
-  klik() { const v = cam.querySelector('video'); if (!v || !v.videoWidth) return; toon([1200, 900], 0.05); const f = vierkant(v, v.videoWidth, v.videoHeight); dichtCam(); naFoto(f); },
+  klik() { const v = cam.querySelector('video'); if (!v || !v.videoWidth) return; effect('foto'); const f = vierkant(v, v.videoWidth, v.videoHeight); dichtCam(); naFoto(f); },
   camdicht() { dichtCam(); }, camgewoon() { $('foto').value = ''; $('foto').click(); },
   kaartkijk() { stil(); openBlad(`<h2 id="bk">De schatkaart</h2>${tekenKaart(nu(), st.spel, false)}${knop('dicht', 'Verder spelen')}`); },
   vanafkaart() { nieuweBeurt(); ga('spel'); autoLees(); },
@@ -649,7 +662,7 @@ const A = {
   },
   leeftijd() { const j = $('jaar'), v = +j.value, n = new Date().getFullYear(); if (!/^\d{4}$/.test(j.value) || v < n - 110 || v > n) return schud(j); if (n - v < 17) { teJong = true; return poort(); } magTot = Date.now() + 3e5; const f = naPoort; naPoort = null; if (f) f(); },
   familie() { soortKaart = 'familie'; A.aandenken(); }, sociaal() { soortKaart = 'sociaal'; A.aandenken(); },
-  ouder() {}, dicht() { sluit(); }, keurgoed() { sluit(); gevonden(2); }, geluid() { st.geluid = !st.geluid; if (!st.geluid) stil(); bewaar(); ouderBlad(); },
+  ouder() {}, dicht() { sluit(); }, keurgoed() { sluit(); gevonden(2); }, geluid() { st.geluid = !st.geluid; if (!st.geluid) stil(); hoor(); bewaar(); ouderBlad(); },
   stop() { sluit(); wakker(false); ga('begin', 'terug'); }, eindklaar() { const id = st.spel.id; st.spel = null; if (id === 'voorbeeld') wisFotos('voorbeeld/'); ga('begin', 'terug'); }
 };
 function voegToe(f) {
@@ -663,7 +676,7 @@ document.addEventListener('click', e => {
   if (e.target === blad) return sluit();
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
   if (b.dataset.a === 'ouder') { if (e.detail === 0) ouderBlad(); else if (!lang) toast('Voor ouders: houd deze knop even vast'); return; }
-  A[b.dataset.a](b.dataset, b);
+  const n = geluidjes; A[b.dataset.a](b.dataset, b); if (n === geluidjes && !/^(lees|proefstem|kiesstem)/.test(b.dataset.a)) tikje();
 });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; if (f && voegToe(f)) { toonScherm(); $(f).focus(); } });
 let kt;
@@ -691,7 +704,7 @@ function startKlaar() {
     if (door) return; door = true;
     const l = $('laden'); l.classList.add('weg'); setTimeout(() => l.remove(), 320); app.inert = false;
     document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--l1').trim();
-    if (film) toonUitleg();
+    if (film) toonUitleg(); else hoor();
   };
   // Een telefoon geeft pas geluid na een tik. Voor de film vragen we die tik met de schatkist.
   setTimeout(() => {
