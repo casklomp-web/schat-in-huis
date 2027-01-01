@@ -43,7 +43,7 @@ function haal(n) {
   return p;
 }
 const LAAG = { vol: 1.25, druk: 1.1, rustig: .62 }, sterkte = p => LAAG[p.laag] * (1 + .1 * p.sp), helder = p => p.laag === 'rustig' ? 5200 : 16000;
-const plekIn = {}; // waar een stuk gebleven was; het gaat daar verder en begint dus niet steeds opnieuw
+const plekIn = { zee: 24, avontuur: 17.1, oerwoud: 38.4, kasteel: 40 }; // waar een stuk begint: meteen bij een vrolijk deel. Daarna onthoudt hij waar het stuk gebleven was
 function start(p, t, van) { const s = ac.createBufferSource(); s.buffer = p.b; s.connect(p.toon); s.start(t, van); s.onended = () => s.disconnect(); p.bron = p.bron.filter(x => x.tot > ac.currentTime); p.bron.push({ s, tot: t + p.b.duration - van }); if (STUK[p.stuk]) p.volgend = t + STUK[p.stuk] - van; }
 // Loopt elke halve seconde: zet het stuk op tijd opnieuw klaar, en laat het wegzakken als het moment voorbij is.
 function plan() {
@@ -86,9 +86,11 @@ let toer = 0;
 // Alle kleine geluidjes zijn opnames van echte instrumenten en staan achter elkaar in één bestand: [begin, duur] in seconden.
 const GEL = {tok: [0.1, 0.25], klop1: [0.5, 1.0], klop2: [1.65, 1.6], poot: [3.4, 0.25], goed: [3.8, 1.5], fout: [5.45, 1.1], foto: [6.7, 0.35], kaart: [7.2, 1.4], n62: [8.75, 1.3], n69: [10.2, 1.3], n76: [11.65, 1.3], n83: [13.1, 1.2], bel: [14.45, 1.4]};
 const klaarB = {}, haalKort = () => ['geluidjes', 'gevonden', 'feest'].forEach(n => { if (!(n in klaarB)) { klaarB[n] = null; haal(n).then(b => { klaarB[n] = b; }, () => { delete klaarB[n]; }); } });
-function hap(n, { na = 0, v = 1, snel = 1 } = {}) { const b = klaarB.geluidjes; if (!b) { haalKort(); return; } const [van, d] = GEL[n], s = ac.createBufferSource(), g = knopje(v, zaal.fx); s.buffer = b; s.playbackRate.value = snel; s.connect(g); s.onended = () => g.disconnect(); s.start(ac.currentTime + .004 + na, van - .004, d); }
+function hap(n, { na = 0, v = 1, snel = 1 } = {}) { const b = klaarB.geluidjes; if (!b) { haalKort(); const t = performance.now(); haal('geluidjes').then(() => { if (performance.now() - t < 450) hap(n, { na, v, snel }); }, () => {}); return; } const [van, d] = GEL[n], s = ac.createBufferSource(), g = knopje(v, zaal.fx); s.buffer = b; s.playbackRate.value = snel; s.connect(g); s.onended = () => g.disconnect(); s.start(ac.currentTime + .004 + na, van - .004, d); }
+let loopt = null;
+function demp() { if (!loopt) return; const { s, g } = loopt; loopt = null; try { naar(g.gain, 0, .03); s.stop(ac.currentTime + .2); } catch (e) {} } // stopt zo'n stuk bij pauze of als de app weggaat
 // Een groter stuk: harpglijder, strijkers, klokjes. van: waar in de opname hij begint, stem: na zoveel seconden zachter omdat er dan iemand gaat praten
-const band = (n, van = 0, stem = 0) => { const b = klaarB[n]; if (!b) { haalKort(); return hap('goed'); } const g = knopje(0, zaal.fx), t = ac.currentTime + .01, s = ac.createBufferSource(); s.buffer = b; s.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.6, t + .03); if (stem) g.gain.setTargetAtTime(.6, t + stem, .25); s.onended = () => g.disconnect(); s.start(t, van); };
+const band = (n, van = 0, stem = 0) => { const b = klaarB[n]; if (!b) { haalKort(); return hap('goed'); } demp(); const g = knopje(0, zaal.fx), t = ac.currentTime + .01, s = ac.createBufferSource(); s.buffer = b; s.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(n === 'feest' ? 2.5 : 1.6, t + .03); loopt = { s, g }; if (stem) g.gain.setTargetAtTime(.6, t + stem, .25); s.onended = () => g.disconnect(); s.start(t, van); };
 const EF = {
   tok() { hap('tok'); },
   goed() { hap('goed'); duik(.5, .5, .008, .13); },
@@ -104,9 +106,9 @@ const EF = {
   kraa() { for (let i = 0; i < 2; i++) { const t = ac.currentTime + i * .24, o = ac.createOscillator(), g = ac.createGain(), l = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(330, t + .17); l.type = 'bandpass'; l.frequency.value = 1300; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.17, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .19); o.connect(l).connect(g).connect(zaal.fx); o.start(t); o.stop(t + .22); } }
 };
 // Losse tonen uit de app en de spelletjes: een zachte kalimba met harp. Elke toon schuift naar D, zodat hij bij de muziek past.
-const toon = (rij, g = .13) => rij.forEach((f, i) => { const m = Math.round(69 + 12 * Math.log2(f / 440)) - 72, o = Math.floor(m / 12), h = 74 + 12 * o + [0, 2, 2, 4, 4, 5, 7, 7, 9, 9, 9, 11][m - o * 12], b = [62, 69, 76, 83].reduce((x, y) => Math.abs(y - h) < Math.abs(x - h) ? y : x); hap('n' + b, { na: i * g, snel: 2 ** ((h - b) / 12), v: i ? .7 : .8 }); });
+const toon = (rij, g = .13) => rij.forEach((f, i) => { const m = Math.round(69 + 12 * Math.log2(f / 440)) - 72, o = Math.floor(m / 12), h = 74 + 12 * o + [0, 2, 2, 4, 4, 5, 7, 7, 9, 9, 9, 11][m - o * 12], b = [62, 69, 76, 83].reduce((x, y) => Math.abs(y - h) < Math.abs(x - h) ? y : x); hap('n' + b, { na: i * g, snel: 2 ** ((h - b) / 12), v: i ? .7 : .8 }); duik(.35, .5, .008, .13); });
 
 /* ---------- 5 voor de rest van de app ---------- */
 // speel(ctx, moment), film(ctx, plek), stop(), zacht(praat er iemand?), doe('goed'), toon([Hz], pauze), stand(0 uit, 1 zacht, 2 gewoon), uit(ctx) = hier de stem op aansluiten
-window.Muziek = { bewaar, speel, film, stop, klinkt, zacht, doe: n => { if (zaal && EF[n]) EF[n](); }, toon: (c, r, g) => { opstel(c); toon(r, g); }, stand: zetStand, uit: c => { opstel(c); haalKort(); return zaal.stem; }, nu: () => nu && [nu.stuk, nu.k, nu.klaar ? 'klaar' : 'speelt'], _: { pot, STUK, BIJ, GEL, klaarB, staat: () => nu, zaal: () => zaal } };
+window.Muziek = { bewaar, speel, film, stop, demp, klinkt, zacht, doe: n => { if (zaal && EF[n]) EF[n](); }, toon: (c, r, g) => { opstel(c); toon(r, g); }, stand: zetStand, uit: c => { opstel(c); haalKort(); return zaal.stem; }, nu: () => nu && [nu.stuk, nu.k, nu.klaar ? 'klaar' : 'speelt'], _: { pot, STUK, BIJ, GEL, klaarB, staat: () => nu, zaal: () => zaal } };
 }
