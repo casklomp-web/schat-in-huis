@@ -384,3 +384,4 @@ html.groot .kamers{grid-template:repeat(3,minmax(112px,1fr))/repeat(2,minmax(0,1
 @media(max-width:350px){.zoekers{grid-template-columns:repeat(3,minmax(0,1fr))}.zoekers svg{width:54px}}html.groot .zoekers{grid-template-columns:repeat(3,minmax(0,1fr))}html.groot .zoekers svg{width:58px}
 /* Grote letters: het huis scrollt, de startknoppen blijven altijd in beeld */
 @media(max-width:639px){html.groot .paneel{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 18px rgba(35,24,21,.16)}html.groot .paneel h2,html.groot .belofte{display:none}html.groot .vers .paneel h1{font-size:1.25rem}}
+html.groot .thuis:not(.loopt) .start small{display:none}
