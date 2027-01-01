@@ -86,10 +86,13 @@ function stem(id) {
 // Muziek: uit, zacht of gewoon. Oude waarde false = uit, true of niets = gewoon.
 const muziekStand = () => st.muziek === false || st.muziek === 'uit' ? 0 : st.muziek === 'zacht' ? 1 : 2;
 const muziek = (th, sp = 0, laag = 'vol') => { if (!muziekStand() || !st.geluid || document.hidden || !ac || ac.state !== 'running') return Muziek.stop(); try { Muziek.stand(muziekStand()); Muziek.speel(ac, th, sp, laag); } catch (e) {} };
+let pauzeAan = false, tikT = Date.now(), slaapt = false;
+setInterval(() => { if (!slaapt && Muziek.nu() && Date.now() - tikT > (uitleg.hidden ? 6e4 : 9e4)) { slaapt = true; Muziek.sluimer(); } }, 1000);
+for (const x of ['pointerdown', 'keydown']) document.addEventListener(x, () => { tikT = Date.now(); if (slaapt) { slaapt = false; Muziek.wakker(); hoor(); } }, true);
 let filmSp = -1; // hoe ver de film is, -1 = gepauzeerd
 // Welke muziek hoort bij dit moment? Verandert er niets, dan speelt alles gewoon door.
 function hoor() {
-  const l = $('laden'), w = st.waar, g = st.spel; if (l && !l.classList.contains('weg')) return;
+  const l = $('laden'), w = st.waar, g = st.spel; if ((l && !l.classList.contains('weg')) || slaapt) return; if (pauzeAan) return Muziek.stop();
   if (!uitleg.hidden) return filmSp < 0 ? Muziek.stop() : muziek('film', filmSp);
   const t = w === 'maak' ? st.maak : w === 'snel' ? st.vlug : /spel|einde|kaart|schat$/.test(w) ? g && tocht(g.id) : /tocht|geef|album/.test(w) ? tocht(st.id) : null;
   if (w === 'atelier') return muziek('atelier'); if (!t) return muziek('huis', 0, w === 'ouders' ? 'rustig' : 'vol');
@@ -179,7 +182,7 @@ $('foto').addEventListener('change', e => {
 });
 
 /* ---------- schermen ---------- */
-const ZOEKERS = [['Papa', { shirt: '#2F8F5B', haar: '#5A3320' }], ['Mama', { shirt: '#8A5BD0', haar: '#A34A1C', staart: 1 }], ['Opa', { shirt: '#1F4E9C', haar: '#D5D0CC' }], ['Oma', { shirt: '#C2417C', haar: '#E4DFDB', staart: 1 }], ['', null]];
+const ZOEKERS = [['Papa', { shirt: '#2F8F5B', haar: '#5A3320' }], ['Mama', { shirt: '#8A5BD0', haar: '#A34A1C', staart: 1 }], ['Oma', { shirt: '#C2417C', haar: '#E4DFDB', staart: 1 }], ['Opa', { shirt: '#1F4E9C', haar: '#D5D0CC' }], ['', null]];
 let richting = '', fout = ''; const gezien = [];
 const scherm = (h, wereld, top, mid, voet, c = '') => `<div class="s ${richting} ${richting ? 'nieuw' : ''} ${c}" style="--h:${h}"><div class="beeld">${wereld}<header class="top">${top}</header></div><div class="mid">${mid}</div>${voet ? `<footer class="voet">${voet}</footer>` : ''}</div>`;
 const terugknop = a => `<button class="rond" data-a="${a}" aria-label="Terug">${I.terug}</button>`;
@@ -201,6 +204,7 @@ const som = g => g.sterren.reduce((a, b) => a + (b || 0), 0);
 
 const speelTop = (t, g) => `<button class="pad" data-a="kaartkijk" aria-label="Bekijk de schatkaart. Raadsel ${g.i + 1} van ${t.plekken.length}">${I.kaart}${t.plekken.map((x, j) => `<i class="${j < g.i ? 'ja' : j === g.i ? 'nu' : ''}"></i>`).join('')}</button><div class="punt" aria-label="${som(g)} sterren">${ster()}${som(g)}</div><button class="rond" data-a="pauze" aria-label="Pauze of stoppen">${I.pauze}</button>`;
 
+const muziekBalk = () => `<div role="group" aria-labelledby="muz"><span class="label" id="muz">Muziek</span><div class="drieknop">${['Uit', 'Zacht', 'Gewoon'].map((x, i) => `<button data-a="muziekstand" data-id="${x.toLowerCase()}" aria-pressed="${muziekStand() === i}">${x}</button>`).join('')}</div><p class="stil onder">Speelt ook als je telefoon op stil staat.</p></div>`;
 const grootBalk = () => `<button class="balk" data-a="groot" role="switch" aria-checked="${!!st.groot}">Grote letters<b class="schuif ${st.groot ? 'aan' : ''}"></b></button>`;
 
 const S = {
@@ -213,7 +217,7 @@ const S = {
       <div class="huisje"><div class="nok">${H.dak()}<span class="naambord" aria-hidden="true">Schat</span><button class="raam" data-a="raam" aria-label="Zolderraam. Wie zit erachter?">${H.raampje(gezien.length)}</button><span class="naambord" aria-hidden="true">in Huis</span></div>
       <div class="kamers">${kamer('stickers', '#FFD9DE', '#E9A0AB', 'Stickers', `stickerboek, ${heb.length} van ${TH.length}`, H.kamers.stickers(heb), heb.length)}${kamer('atelier', '#CDE9A9', '#8AC26F', 'Kleuren', 'kleuren en verkleden', H.kamers.kleuren(kunst && tekenModel(model, kunst)))}${kamer('schatkamer', '#D9C4F5', '#9B7FD0', 'Schatkamer', al.length ? `${al.length} ${al.length === 1 ? 'album' : 'albums'}` : 'nog leeg', H.kamers.schatkamer(al.slice(0, 3).map(x => x.thema)), al.length)}${kamer('uitleg', '#FFE8A6', '#E2A566', 'Film', 'bekijk hoe het werkt', H.kamers.film())}${kamer('open', '#A9D3F5', '#6FA8D8', 'Probeer het', 'een voorbeeld van een speurtocht', H.kamers.proef(), 0, l.length || heb.length || s ? '' : 'lok')}${kamer('omdraaien', '#FFD2A8', '#E08F4F', 'Draai het om', 'jij verstopt, papa of mama zoekt', H.kamers.verstop())}</div></div>
       <div class="tuin">${H.fiets()}${H.tuin(heb)}${H.boom()}</div></div>
-      <header class="top"><button class="rond" data-a="stemkeuze" aria-label="Stem en geluid">${I.luid}</button><button class="menuknop" data-a="ouders">Ouders</button></header>
+      <header class="top"><button class="rond" data-a="stemkeuze" aria-label="Stem en muziek">${I.luid}</button><button class="menuknop" data-a="ouders">Ouders</button></header>
       <div class="paneel"><div class="kopje"><h1>Maak van je huis een schattenjacht</h1><p class="zeg belofte">Gratis, zonder account. Foto’s blijven bij jou.</p></div>
       ${l.length ? `<h2>Jullie speurtochten</h2><div class="tochtjes">${l.map(kaartje).join('')}</div>` : ''}
       <div class="start">${s ? `<button class="knop hoofd" data-a="hervat"><i>${figuurSvg(s.thema, 'blij')}</i><span>Verder met ${esc(s.naam)}<small>${st.spel.eind ? 'De schat is gevonden' : `Raadsel ${Math.min(st.spel.i + 1, s.plekken.length)} van ${s.plekken.length}`}</small></span>${I.verder}</button>` : ''}${knop('nieuw', 'Zelf maken', 'wit')}<button class="knop ${s ? 'wit' : 'hoofd'}" data-a="snel"><span>Snel beginnen${s ? '' : '<small>Vier foto’s en spelen</small>'}</span>${s ? '' : I.verder}</button></div>
@@ -223,7 +227,7 @@ const S = {
   snel() {
     const m = st.vlug, h = thema(m.thema), om = m.om;
     return scherm('34%', h.wereld(0), terugknop('naarbegin') + `<button class="menuknop" data-a="anders">Ander thema</button>` + figuur(m, 'zwaai', 1), `<h1>${om ? 'Nu verstop jij de schat!' : 'Speuren met ' + T.figuur[m.thema][0]}</h1>${om ? '<p class="zeg">Maak vier foto’s en leg iets leuks bij de laatste plek.</p>' : ''}
-      <div>${om ? `<span class="label" id="wz">Wie moet er zoeken?</span><div class="zoekers" role="group" aria-labelledby="wz">${ZOEKERS.map(z => `<button data-a="zoeker" data-id="${z[0]}" aria-pressed="${m.naam === z[0]}"><svg viewBox="-34 -106 68 74" fill="none" stroke="#231815" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${z[1] ? Film.pop(z[1]) : '<path d="M-10 -84Q-8 -98 4 -97Q16 -94 11 -82Q8 -76 0 -72V-64M0 -52V-51" stroke-width="9"/>'}</svg>${z[0] || 'Anders'}</button>`).join('')}</div>` : ''}<label for="vnaam" class="${om ? 'vh' : ''}">${om ? 'Naam van wie er zoekt' : 'Voor wie is het?'}</label><input ${om && !m.anders ? 'hidden' : ''} type="text" id="vnaam" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="${om ? 'Papa, mama of oma' : 'Voornaam'}" value="${esc(m.naam)}"></div>
+      <div>${om ? `<span class="label" id="wz">Wie moet er zoeken?</span><div class="zoekers" role="group" aria-labelledby="wz">${ZOEKERS.map(z => `<button data-a="zoeker" data-id="${z[0]}" aria-pressed="${m.naam === z[0]}"><svg viewBox="-34 -106 68 74" fill="none" stroke="#231815" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${z[1] ? Film.pop(z[1]) : '<path d="M-10 -84Q-8 -98 4 -97Q16 -94 11 -82Q8 -76 0 -72V-64M0 -52V-51" stroke-width="9"/>'}</svg>${z[0] || 'Iemand anders'}</button>`).join('')}</div>` : ''}<label for="vnaam" class="${om ? 'vh' : ''}">${om ? 'Naam van wie er zoekt' : 'Voor wie is het?'}</label><input ${om && !m.anders ? 'hidden' : ''} type="text" id="vnaam" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="${om ? 'Papa, mama of oma' : 'Voornaam'}" value="${esc(m.naam)}"></div>
       <div><span class="label">${om ? 'Hoe moeilijk?' : 'Hoe oud?'}</span><div class="drieknop">${(om ? [['4-5', 'Makkelijk'], ['6-7', 'Gewoon'], ['8-10', 'Moeilijk']] : [['4-5', '4 en 5'], ['6-7', '6 en 7'], ['8-10', '8 tot 10']]).map(a => `<button data-a="vlft" data-id="${a[0]}" aria-pressed="${m.lft === a[0]}">${a[1]}</button>`).join('')}</div></div>
       <div><span class="label routekop">De route<button class="link" data-a="routeanders">Andere plekken</button></span><div class="route">${m.plekken.map((p, i) => `<span>${icoon(p)}<small>${i === 3 ? 'Schat bij ' + lab(de(p)) : lab(naam(p))}</small></span>`).join('')}</div></div>`, (fout ? `<p class="fout schud" role="alert">${fout}</p>` : '') + knop('snelklaar', I.camera + 'Foto’s maken'));
   },
@@ -247,7 +251,7 @@ const S = {
   tocht() {
     const t = tocht(st.id), vb = t === VB, h = thema(t.thema), ok = compleet(t);
     // Een kind dat zijn eigen tocht opent, mag de geheime plekken niet meteen zien.
-    if (ok && !vb && zicht !== t.id) return scherm('44%', h.wereld(0), terugknop('naarbegin') + figuur(t, 'zwaai', 1), `<h1>De speur&shy;tocht van ${esc(t.naam)}</h1><p class="zeg">Alles staat klaar. De plekken zijn nog geheim!</p><button class="balk vast" data-a="kijken" data-vast="kijken">${I.slot}<span>Voor ouders: plekken en opties<small>Houd deze knop even vast</small></span></button>${t.album ? `<button class="balk" data-a="album">${t.smiley != null ? `<span class="mini">${smiley(t.smiley)}</span>` : ''}Album van de vorige keer${I.verder}</button>` : ''}`, knop('naargeef', 'Start de speurtocht'), 'mdn');
+    if (ok && !vb && zicht !== t.id) return scherm('44%', h.wereld(0), terugknop('naarbegin') + figuur(t, 'zwaai', 1), `<h1>De speur&shy;tocht van ${esc(t.naam)}</h1><p class="zeg">Alles staat klaar. De plekken zijn nog geheim!</p><button class="balk vast" data-a="kijken" data-vast="kijken">${I.slot}<span>Voor ouders: houd vast<small>Foto’s, schatplek en opties</small></span></button>`, knop('naargeef', 'Start de speurtocht'), 'mdn');
     const mist = t.plekken.filter(p => !foto.has(refK(t, p))).length;
     return scherm(ok && !vb ? '34%' : '30%', h.wereld(1.1), terugknop('naarbegin'), `<h1>${vb ? 'Voorbeeld: ' : ''}De speur&shy;tocht van ${esc(t.naam)}</h1>
       ${!vb && !ok && isIOS && !alsApp && !ingebed ? `<button class="balk" data-a="installeer"><span>Zet de app eerst op je beginscherm<small>Dan blijven je foto’s goed bewaard.</small></span>${I.verder}</button>` : ''}${vb ? `<p class="zeg">Zo werkt het: los het raadsel op, loop erheen en maak een foto. In dit voorbeeld is elke foto goed.</p><div class="plekken">${t.plekken.map(p => `<div class="plek"><div class="vak">${icoon(p)}</div>${lab(naam(p))}</div>`).join('')}</div>` : `<p class="zeg">${ok ? '<b>Leg de schat bij ' + esc(de(t.plekken[t.plekken.length - 1])) + '.</b> Geef dan de telefoon aan ' + (t.om ? esc(t.naam) : 'de kinderen') + '.' : t.om ? 'Maak van elke plek een foto. Niet verklappen!' : 'Maak van elke plek een foto. Ga staan waar de kinderen straks staan, op hun hoogte.'}</p>
@@ -259,7 +263,7 @@ const S = {
   },
   geef() {
     const t = tocht(st.id);
-    return scherm('44%', thema(t.thema).wereld(0), terugknop('naartocht') + figuur(t, 'zwaai', 1), `<h1>${esc(t.naam)}, ben je er klaar voor?</h1>${kleuter(t) && st.geluid && kanPraten && isEr(t.thema + '-begin') ? '' : `<p class="leeskaart gewoon">${isEr(t.thema + '-begin') && !NIEUW_KLAAR ? T.begin[t.thema] : T.figuur[t.thema][1]}</p>`}${isEr(t.thema + '-begin') ? leesknop('leesbegin', kleuter(t) ? 'reus' : '') : ''}`, knop('start', 'We gaan zoeken'), 'mdn');
+    return scherm('44%', thema(t.thema).wereld(0), terugknop('naartocht') + figuur(t, 'zwaai', 1), `<h1>${esc(t.naam)}, ben je er klaar voor?</h1>${kleuter(t) && st.geluid && kanPraten && isEr(t.thema + '-begin') ? '' : `<p class="leeskaart gewoon">${isEr(t.thema + '-begin') && !NIEUW_KLAAR ? T.begin[t.thema] : T.figuur[t.thema][1]}</p>`}${isEr(t.thema + '-begin') ? leesknop('leesbegin', kleuter(t) ? 'reus' : '') : ''}${t === VB ? '<p class="stil">In dit voorbeeld is elke foto goed.</p>' : ''}`, knop('start', 'We gaan zoeken'), 'mdn');
   },
   spel() {
     const g = st.spel, t = tocht(g.id), i = g.i, n = t.plekken.length, id = t.plekken[i], h = thema(t.thema), laatst = i === n - 1, kl = kleuter(t), samen = t.kids.length > 0;
@@ -299,14 +303,14 @@ const S = {
     return scherm('24%', thema('dino').wereld(0), terugknop('naarbegin') + `<div class="ophoog">${figuurSvg('dino', 'blij')}</div>`, `<h1>Voor ouders</h1>
       <section><h2>Zo zet je hem klaar</h2><ol class="stappen"><li><b>Kies een thema en vul een naam in.</b> Snel beginnen kiest de route al voor je.</li><li><b>Maak vier foto’s in huis.</b> Op kinderhoogte, met het licht aan.</li><li><b>Leg de schat bij de laatste plek.</b> De app zegt welke dat is.</li><li><b>Geef de telefoon.</b> Zit een kind vast? Tik op pauze en houd “Voor ouders” vast. Daar staat het antwoord.</li></ol></section>
       <section><h2>Maak het mooier</h2><div class="oblokken">${blok('schatidee', svgje(Film.kist()), 'Wat leg je in de schat?', 'Ideeën, van taart tot tegoedbon')}${blok('verkleedtips', figuurSvg('piraten', 'blij'), 'Verkleden', 'Snelle kostuums met spullen uit huis')}${blok('printen', figuurSvg('eenhoorn', 'blij'), 'Om te printen', 'Schatkist, maskers, kleurplaten en bonnen. Hoeft niet!')}${blok('feestje', figuurSvg('voetbal', 'blij'), 'Kinderfeestje', 'Met een groep, zonder ruzie')}${blok('leeftijden', figuurSvg('ruimte', 'blij'), 'Wat past bij welke leeftijd?', 'Van 4 tot 10 jaar')}</div></section>
-      <section><h2>De app zelf</h2><div class="oblokken kaal"><button class="balk" data-a="stemkeuze">Stem, muziek en geluid${I.verder}</button>${grootBalk()}${alsApp || ingebed ? '' : `<button class="balk" data-a="installeer">Zet de app op je beginscherm${I.verder}</button>`}<button class="balk" data-a="deel">Deel de app${I.verder}</button><a class="balk" href="tips/">Meer tips voor een speurtocht${I.verder}</a><a class="balk" href="tips/privacy.html">Privacy${I.verder}</a></div></section>`);
+      <section><h2>De app zelf</h2><div class="oblokken kaal"><button class="balk" data-a="stemkeuze">Stem en muziek${I.verder}</button>${grootBalk()}${alsApp || ingebed ? '' : `<button class="balk" data-a="installeer">Zet de app op je beginscherm${I.verder}</button>`}<button class="balk" data-a="deel">Deel de app${I.verder}</button><a class="balk" href="tips/">Meer tips voor een speurtocht${I.verder}</a><a class="balk" href="tips/privacy.html">Privacy${I.verder}</a></div></section>`);
   },
   atelier() {
     const id = st.model || 'onderwater', k = (st.kunst || {})[id] || {}, op = k.op || [];
-    return `<div class="s atelier ${richting} ${richting ? 'nieuw' : ''}" style="--z:${thema(id).zacht}"><header class="top">${terugknop('atelierterug')}<h1>${T.figuur[id][0]}</h1><button class="menuknop" data-a="anderfiguur">Ander figuur</button></header><div class="doek2">${tekenModel(id, k, true)}</div>
+    return `<div class="s atelier ${richting} ${richting ? 'nieuw' : ''}" style="--z:${thema(id).zacht}"><header class="top">${terugknop('atelierterug')}<h1>${T.figuur[id][0]}</h1><button class="rond kiesrond" data-a="anderfiguur" aria-label="Ander figuur kiezen">${figuurSvg(TH[(TH.findIndex(x => x.id === id) + 1) % TH.length].id, 'blij')}</button></header><div class="doek2">${tekenModel(id, k, true)}</div>
       <div class="verfbak"><div class="verf" role="group" aria-label="Kleuren">${VERF.map(c => `<button data-a="verf" data-c="${c}" style="--k:${c}" aria-label="Kleur ${VERFNAAM[VERF.indexOf(c)]}" aria-pressed="${(st.verf || VERF[0]) === c}"></button>`).join('')}</div>
       <div class="kleding" role="group" aria-label="Verkleden">${Object.keys(KLEREN).map(x => `<button data-a="kleed" data-id="${x}" aria-pressed="${op.includes(x)}" aria-label="${x}"><svg viewBox="${KLEREN[x][0]}" fill="none" stroke="#231815" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${KLEREN[x][1]}</svg></button>`).join('')}</div>
-      <div class="rij">${knop('schoon', 'Opnieuw', 'wit')}${knop('bewaarkunst', 'Klaar, laat zien', 'groei')}</div></div></div>`;
+      <div class="rij">${gewist && gewist.id === id && !heeftVerf(k) ? knop('haalterug', 'Haal terug', 'wit') : knop('schoon', 'Opnieuw', 'wit')}${knop('bewaarkunst', 'Klaar, laat zien', 'groei')}</div></div></div>`;
   },
   kamer() {
     const l = st.albums || [];
@@ -345,6 +349,8 @@ function tekenModel(id, k, tikbaar) {
   const lijf = m.slice(0, n).replace(/fill="(#[0-9A-Fa-f]{3,6})"/g, (z, c) => { const j = i++; return c.toLowerCase() === K3 ? z : `fill="${(k.v || {})[j] || '#fff'}" ${tikbaar ? `data-a="vlak" data-i="${j}"` : ''}`; }), op = k.op || [];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${/hoed|kroon/.test(op.join()) ? '-14 -50 140 166' : op.includes('ballon') ? '-14 -32 140 148' : '-10 -12 122 126'}" fill="none" stroke="${K3}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="${T.figuur[id][0]}, om te kleuren">${op.includes('cape') ? KLEREN.cape[1] : ''}${lijf}${m.slice(n)}${op.filter(x => x !== 'cape').map(x => `<g pointer-events="none">${kleedStuk(x, id)}</g>`).join('')}</svg>`;
 }
+// 'Opnieuw' gooit niets echt weg: tot de volgende kleur kun je het terughalen.
+let gewist = null; const heeftVerf = k => !!k && (Object.keys(k.v || {}).length > 0 || (k.op || []).length > 0);
 async function maakKunst() {
   const id = st.model || 'onderwater', c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'), laad = u => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = u; });
   const [a, b] = await Promise.all([laad('data:image/svg+xml,' + encodeURIComponent(thema(id).wereld(0).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" '))), laad('data:image/svg+xml,' + encodeURIComponent(tekenModel(id, (st.kunst || {})[id] || {}).replace('<svg ', '<svg width="910" height="1079" '))), document.fonts.load('60px "Bowlby One"')]);
@@ -542,10 +548,10 @@ async function toonAandenken(t) { const im = $('kaartje'); try { const sk = soor
 
 let vorige;
 function openBlad(h) { vorige = document.activeElement; blad.innerHTML = `<div role="dialog" aria-modal="true" aria-labelledby="bk">${h}</div>`; blad.hidden = false; app.inert = true; blad.querySelector("button").focus({ preventScroll: true }); }
-function sluit() { naPoort = null; blad.hidden = true; app.inert = false; if (vorige && vorige.isConnected) vorige.focus({ preventScroll: true }); }
+function sluit() { naPoort = null; if (pauzeAan) { pauzeAan = false; hoor(); } blad.hidden = true; app.inert = false; if (vorige && vorige.isConnected) vorige.focus({ preventScroll: true }); }
 function ouderBlad() {
   const g = st.spel, t = nu(), id = t.plekken[g.i]; stil();
-  openBlad(`<h2 id="bk">Voor ouders</h2><div class="duo"><div class="klein" style="${bg(beeld(t, id))}"></div><p>Het antwoord is <b>${esc(de(id))}</b>.</p></div>${knop('dicht', 'Verder spelen')}${g.fase === 'goed' ? '' : knop('keurgoed', 'Goedkeuren zonder foto', 'wit')}${knop('stemkeuze', 'Stem en geluid', 'wit')}`);
+  openBlad(`<h2 id="bk">Voor ouders</h2><div class="duo"><div class="klein" style="${bg(beeld(t, id))}"></div><p>Het antwoord is <b>${esc(de(id))}</b>.</p></div>${knop('dicht', 'Verder spelen')}${g.fase === 'goed' ? '' : knop('keurgoed', 'Goedkeuren zonder foto', 'wit')}${knop('stemkeuze', 'Stem en muziek', 'wit')}`);
 }
 
 const snelleRoute = () => D.makeRng(Math.random()).shuffle(['koelkast', 'kapstok', 'bank', 'bed', 'douche', 'wasmachine', 'wc', 'eettafel']).slice(0, 4);
@@ -571,11 +577,11 @@ const A = {
   },
   stemkeuze() {
     const kaart = (w, n) => { const kan = w === 'vrouw' || MAN_KLAAR, aan = st.geluid && (MAN_KLAAR ? st.stem || 'vrouw' : 'vrouw') === w; return `<div class="stemkaart ${aan ? 'aan' : ''}"><button class="rond" data-a="proefstem" data-w="${w}" aria-label="Luister naar de ${n.toLowerCase()}">${I.luid}</button><span><b>${n}</b><small>${kan ? 'Leest alles voor' : 'Je kunt al luisteren. Kiezen kan zodra alles is ingesproken.'}</small></span>${kan ? `<button class="kies" data-a="kiesstem" data-w="${w}" aria-pressed="${aan}">${aan ? I.vink : 'Kies'}</button>` : ''}</div>`; };
-    openBlad(`<h2 id="bk">Wie leest er voor?</h2>${kaart('vrouw', 'Vrouwenstem')}${kaart('man', 'Mannenstem')}<div role="group" aria-labelledby="muz"><span class="label" id="muz">Muziek</span><div class="drieknop">${['Uit', 'Zacht', 'Gewoon'].map((x, i) => `<button data-a="muziekstand" data-id="${x.toLowerCase()}" aria-pressed="${muziekStand() === i}">${x}</button>`).join('')}</div></div>${grootBalk()}${knop('geenstem', st.geluid ? 'Zet stem en geluid uit' : 'Zet stem en geluid aan', 'wit')}${knop('dicht', 'Klaar')}`);
+    openBlad(`<h2 id="bk">Stem en muziek</h2>${kaart('vrouw', 'Vrouwenstem')}${kaart('man', 'Mannenstem')}${muziekBalk()}${grootBalk()}${knop('geenstem', st.geluid ? 'Zet stem en geluid uit' : 'Zet stem en geluid aan', 'wit')}${knop('dicht', 'Klaar')}`);
   },
   proefstem(d) { const was = st.geluid; st.geluid = true; leesOf([stemMap(d.w) + 'voorbeeld']); st.geluid = was; },
   kiesstem(d) { st.stem = d.w; st.geluid = true; stil(); hoor(); bewaar(); if (st.waar === 'begin') toonScherm(); A.stemkeuze(); zeg([stemMap(d.w) + 'voorbeeld']); if (/tocht|geef|spel/.test(st.waar)) zetKlaar(st.waar === 'spel' ? nu() : tocht(st.id)); },
-  muziekstand(d) { st.muziek = d.id; bewaar(); hoor(); A.stemkeuze(); const b = blad.querySelector('[data-a=muziekstand][aria-pressed=true]'); if (b) b.focus({ preventScroll: true }); },
+  muziekstand(d) { st.muziek = d.id; bewaar(); hoor(); if (blad.querySelector('#ouder')) A.pauze(); else A.stemkeuze(); const b = blad.querySelector('[data-a=muziekstand][aria-pressed=true]'); if (b) b.focus({ preventScroll: true }); },
   groot(d, el) { st.groot = !st.groot; tikje(); const b = el.closest('#blad'); toonScherm(); if (b) A.stemkeuze(); },
   geenstem() { st.geluid = !st.geluid; if (!st.geluid) stil(); hoor(); toonScherm(); A.stemkeuze(); },
   smiley(d) { st.spel.smiley = +d.i; const t = nu(); if (t !== VB) t.smiley = +d.i; tikje(); toonScherm(); },
@@ -596,10 +602,10 @@ const A = {
   anderfiguur() { openBlad(`<h2 id="bk">Wie wil je kleuren?</h2><div class="stickers kiesfig">${TH.map(x => `<button data-a="model" data-id="${x.id}"><span>${figuurSvg(x.id, 'blij')}</span>${T.figuur[x.id][0]}</button>`).join('')}</div>${knop('dicht', 'Terug', 'wit')}`); },
   model(d) { sluit(); st.model = d.id; ga('atelier'); },
   verf(d) { st.verf = d.c; tikje(); toonScherm(); },
-  vlak(d) { const id = st.model || 'onderwater'; st.kunst = st.kunst || {}; const k = st.kunst[id] = st.kunst[id] || {}; k.v = k.v || {}; k.v[d.i] = st.verf || VERF[0]; toon([500 + (+d.i * 60) % 500], .06); toonScherm(); },
-  kleed(d) { const id = st.model || 'onderwater'; st.kunst = st.kunst || {}; const k = st.kunst[id] = st.kunst[id] || {}, l = k.op = k.op || [], i = l.indexOf(d.id); if (i >= 0) l.splice(i, 1); else { if (/hoed|kroon/.test(d.id)) k.op = l.filter(x => !/hoed|kroon/.test(x)); k.op.push(d.id); } toon([660, 880], .06); toonScherm(); },
-  schoon() { const id = st.model || 'onderwater', k = (st.kunst || {})[id]; if (!k || !(Object.keys(k.v || {}).length || (k.op || []).length)) return; openBlad(`<h2 id="bk">Opnieuw beginnen?</h2><p>${T.figuur[id][0]} wordt dan weer wit.</p>${knop('dicht', 'Nee, bewaren')}${knop('echtschoon', 'Ja, opnieuw', 'wit')}`); },
-  echtschoon() { sluit(); delete st.kunst[st.model || 'onderwater']; toonScherm(); },
+  vlak(d) { gewist = null; const id = st.model || 'onderwater'; st.kunst = st.kunst || {}; const k = st.kunst[id] = st.kunst[id] || {}; k.v = k.v || {}; k.v[d.i] = st.verf || VERF[0]; toon([500 + (+d.i * 60) % 500], .06); toonScherm(); },
+  kleed(d) { gewist = null; const id = st.model || 'onderwater'; st.kunst = st.kunst || {}; const k = st.kunst[id] = st.kunst[id] || {}, l = k.op = k.op || [], i = l.indexOf(d.id); if (i >= 0) l.splice(i, 1); else { if (/hoed|kroon/.test(d.id)) k.op = l.filter(x => !/hoed|kroon/.test(x)); k.op.push(d.id); } toon([660, 880], .06); toonScherm(); },
+  schoon() { const id = st.model || 'onderwater', k = (st.kunst || {})[id]; if (!heeftVerf(k)) return; gewist = { id, k }; delete st.kunst[id]; tikje(); toonScherm(); },
+  haalterug() { if (gewist) { st.kunst = st.kunst || {}; st.kunst[gewist.id] = gewist.k; gewist = null; } goed(); toonScherm(); },
   async bewaarkunst() { kaart = await maakKunst(); goed(); const u = URL.createObjectURL(kaart); openBlad(`<h2 id="bk">Wat een kunstwerk!</h2><img class="kaartje breed" alt="Je gekleurde figuur" src="${u}">${knop('stuuraandenken', 'Bewaren of delen')}${knop('dicht', 'Verder kleuren', 'wit')}`); },
   schatkamer() { ga('kamer'); }, naarkamer() { ga('kamer', 'terug'); }, albumopen(d) { st.id = d.id; ga('album'); },
   albumweg() { openBlad(`<h2 id="bk">Album weggooien?</h2><p>De foto’s van deze keer zijn dan echt weg.</p>${knop('dicht', 'Bewaren')}${houd('echtalbumweg', 'Weggooien')}`); },
@@ -668,7 +674,7 @@ const A = {
   camdicht() { dichtCam(); }, camgewoon() { $('foto').value = ''; $('foto').click(); },
   kaartkijk() { stil(); openBlad(`<h2 id="bk">De schatkaart</h2>${tekenKaart(nu(), st.spel, false)}${knop('dicht', 'Verder spelen')}`); },
   vanafkaart() { nieuweBeurt(); ga('spel'); autoLees(); },
-  pauze() { stil(); openBlad(`<h2 id="bk">Even pauze</h2>${knop('dicht', I.speel + 'Verder spelen')}${knop('stop', I.huis + 'Later verder', 'wit')}${knop('afbreken', I.kruis + 'Stoppen', 'wit')}<button class="balk vast" id="ouder" data-a="ouder" data-vast="ouder">${I.slot}<span>Voor ouders<small>Houd vast voor het antwoord</small></span></button>`); },
+  pauze() { stil(); pauzeAan = true; hoor(); openBlad(`<h2 id="bk">Even pauze</h2>${knop('dicht', I.speel + 'Verder spelen')}${knop('stop', I.huis + 'Later verder', 'wit')}${knop('afbreken', I.kruis + 'Stoppen', 'wit')}${muziekBalk()}<button class="balk vast" id="ouder" data-a="ouder" data-vast="ouder">${I.slot}<span>Voor ouders<small>Houd vast voor het antwoord</small></span></button>`); },
   afbreken() { openBlad(`<h2 id="bk">Echt stoppen?</h2><p>Je sterren van nu gaan weg. De speurtocht en de foto’s van de plekken blijven.</p>${knop('echtaf', 'Ja, stoppen')}${knop('dicht', 'Nee, verder spelen', 'wit')}`); },
   echtaf() { const t = nu(); sluit(); stil(); wakker(false); wisFotos(t.id + '/spel/'); st.spel = null; st.id = t.id; ga(t === VB ? 'begin' : 'tocht', 'terug'); toast('Gestopt. Je kunt altijd opnieuw beginnen.'); },
   hup(d, el) { el.classList.remove('hup'); el.getBoundingClientRect(); el.classList.add('hup'); toon([523, 784], .07); },
@@ -727,18 +733,18 @@ function confetti(bij = 'einde') {
 // Het laadscherm staat ongeveer twee seconden, gerekend vanaf het openen van de app.
 function startKlaar() {
   document.querySelector('meta[name=theme-color]').content = '#FFC629';
-  const film = st.film !== 'uit' && !wens && st.waar === 'begin'; let door = false;
+  const film = st.film !== 'uit' && !wens && st.waar === 'begin'; const kist = film || (!wens && st.waar === 'begin' && st.geluid && muziekStand() > 0 && kanPraten); let door = false;
   const verder = () => {
     if (door) return; door = true;
     const l = $('laden'); l.classList.add('weg'); setTimeout(() => l.remove(), 320); app.inert = false;
     document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--l1').trim();
-    if (film) toonUitleg(); else hoor();
+    if (film) toonUitleg(); else hoor(); const th = app.querySelector('.thuis'); if (th) th.classList.add('welkom');
   };
   // Een telefoon geeft pas geluid na een tik. Voor de film vragen we die tik met de schatkist.
   setTimeout(() => {
-    if (!film) return verder(); const l = $('laden'); l.classList.add('tikken'); l.insertAdjacentHTML('beforeend', '<button class="tikkist">Tik op de kist!</button>'); const b = l.querySelector('.tikkist'); b.focus({ preventScroll: true });
-    l.addEventListener('click', () => { if (l.classList.contains('open')) return; try { wek(); } catch (e) {} l.classList.add('open'); toon([523, 659, 784, 1047], .09); setTimeout(verder, 650); });
-  }, Math.max(0, 1900 - performance.now()));
+    if (!kist) return verder(); const l = $('laden'); l.classList.add('tikken'); l.insertAdjacentHTML('beforeend', '<button class="tikkist">Tik op de kist!</button>'); const b = l.querySelector('.tikkist'); b.focus({ preventScroll: true });
+    l.addEventListener('click', () => { if (l.classList.contains('open')) return; try { wek(); } catch (e) {} l.classList.add('open'); toon([523, 659, 784, 1047], .09); setTimeout(verder, film ? 650 : 450); });
+  }, Math.max(0, (kist ? 700 : 1900) - performance.now()));
 }
 // Vanaf de tips-pagina's: ?thema=ridders opent meteen een nieuwe speurtocht in dat thema.
 const wens = new URLSearchParams(location.search).get('thema');

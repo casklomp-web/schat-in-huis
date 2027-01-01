@@ -317,7 +317,7 @@ input[type=text]#jaar{height:64px}
 .rond.stemknop{display:grid;place-items:center;gap:0}#game:not([hidden])~#feest{display:none}
 
 /* beginscherm: het huis is het menu. Alles past zonder scrollen; het huis neemt de ruimte die overblijft. */
-.thuis{max-width:none;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;background:linear-gradient(#5BB8F0,#DDF3FF 70%);--nok:clamp(74px,17.5vh,150px);--tuin:clamp(30px,6vh,52px);--letter:15px}
+.thuis{max-width:none;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;background:linear-gradient(#5BB8F0,#DDF3FF 70%);--nok:clamp(74px,17.5vh,150px);--tuin:clamp(30px,6vh,52px);--groot:1;--letter:calc(16px*var(--groot))}html.groot .thuis{--groot:1.2}
 .thuis .lucht{position:absolute;inset:0;height:100%}.thuis .top{justify-content:space-between}.thuis .rond{width:48px;height:48px}.thuis .rond svg{width:23px}.thuis .menuknop{min-height:48px;border-radius:24px;padding:0 18px}
 .woning{flex:1 0 auto;min-height:250px;height:0;position:relative;display:flex;flex-direction:column;padding-top:calc(var(--t) + 8px)}
 .gras{position:absolute;left:0;bottom:-40px;height:calc(var(--tuin) + 96px)}
@@ -325,7 +325,7 @@ input[type=text]#jaar{height:64px}
 .nok{flex:none;height:var(--nok);position:relative;display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--nok)*.08);padding-bottom:calc(var(--nok)*.05)}
 .pannen{position:absolute;left:-10px;top:0;width:calc(100% + 20px);height:calc(100% + 2px);overflow:visible}
 .pijp{position:absolute;right:26%;top:calc(var(--nok)*.08);width:calc(var(--nok)*.27);overflow:visible}.poes{position:absolute;left:calc(19% - var(--nok)*.18);bottom:calc(var(--nok)*.33);width:calc(var(--nok)*.36);overflow:visible}
-.naambord{position:relative;font:400 min(calc(var(--nok)*.2),5.6vw)/1 var(--kop);color:#fff;padding-bottom:calc(var(--nok)*.07);width:26%;white-space:nowrap}.naambord:first-of-type{text-align:right}
+.naambord{position:relative;font:400 min(calc(var(--nok)*.18),4.9vw)/1 var(--kop);color:#fff;padding-bottom:calc(var(--nok)*.07);width:26%;white-space:nowrap}.naambord:first-of-type{text-align:right}
 .raam{position:relative;flex:none;width:max(48px,calc(var(--nok)*.52));height:max(48px,calc(var(--nok)*.52));border-radius:50%}
 .kamers{flex:1;min-height:0;position:relative;background:var(--inkt);border-radius:4px;padding:4px;display:grid;gap:4px;grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr))}
 .kamer{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;padding:6px 4px 5px;border-radius:2px;background:linear-gradient(to top,var(--v) 0 calc(var(--letter) + 26px),var(--inkt) 0 calc(var(--letter) + 29px),var(--m) 0)}
@@ -336,25 +336,25 @@ input[type=text]#jaar{height:64px}
 .tel{position:absolute;right:5px;top:5px;min-width:27px;height:27px;border-radius:14px;padding:0 6px;background:var(--geel);border:3px solid var(--inkt);font:900 14px/21px Figtree,sans-serif;text-align:center}
 .tuin{flex:none;height:var(--tuin);position:relative;display:flex;justify-content:center;pointer-events:none}.tuin [data-a]{pointer-events:auto;cursor:pointer;transform-box:fill-box;transform-origin:50% 100%}.tuin>svg:not(.boompje,.fietsje){height:100%;overflow:visible}.boompje,.fietsje{display:none}
 .paneel{flex:none;position:relative;background:#fff;border-radius:26px 26px 0 0;padding:16px 16px calc(var(--b) + 14px);display:grid;gap:12px;width:100%}
-.paneel h1{font-size:25px}.paneel h2{font-size:16px;margin-bottom:-4px}.paneel .belofte{margin-top:5px}.heeft .kopje{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.start{display:grid;grid-template-columns:auto 1fr;gap:10px}.start .knop{min-height:54px;padding:8px 14px}.start .hoofd{min-height:66px;font-size:20px;justify-content:space-between;text-align:left}.start .hoofd>svg{width:16px}.start .hoofd small{display:block;font-weight:600;font-size:14.5px;margin-top:2px}.start .hoofd i{width:50px;flex:none;margin:-6px 0}.start .hoofd i svg{width:100%}.start .hoofd span{flex:1;overflow-wrap:anywhere}
-.loopt .start{grid-template-columns:1fr 1fr}.loopt .hoofd{grid-column:1/-1}.loopt .start .wit{font-size:17px}
+.paneel h1{font-size:25px}.paneel h2{font-size:1.0625rem;margin-bottom:-4px}.paneel .belofte{margin-top:5px;font-size:1rem}.heeft .kopje{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.start{display:grid;grid-template-columns:auto 1fr;gap:10px}.start .knop{min-height:54px;padding:8px 14px}.start .hoofd{min-height:66px;font-size:1.25rem;justify-content:space-between;text-align:left}.start .hoofd>svg{width:16px}.start .hoofd small{display:block;font-weight:600;font-size:1rem;margin-top:1px}.start .hoofd i{width:50px;flex:none;margin:-6px 0}.start .hoofd i svg{width:100%}.start .hoofd span{flex:1;overflow-wrap:anywhere}
+.loopt .start{grid-template-columns:1fr 1fr}.loopt .hoofd{grid-column:1/-1}.loopt .start .wit{font-size:1.0625rem}
 .tochtjes{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
-.tochtje{flex:1 0 auto;min-width:106px;max-width:190px;min-height:64px;border-radius:18px;background:var(--z);padding:6px 10px 6px 7px;display:flex;align-items:center;gap:8px;text-align:left;font-weight:800;font-size:16px;line-height:1.15;position:relative;box-shadow:inset 0 -4px 0 rgba(35,24,21,.12)}.tochtje:active{transform:scale(.96)}
-.tochtje:has(em){padding-right:28px}.tochtje small{display:none;font-weight:600;font-size:14px}.tochtje:only-child{max-width:none}.tochtje:only-child small{display:block}.tochtje i{width:42px;flex:none}.tochtje span{overflow:hidden;text-overflow:ellipsis}.tochtje em{position:absolute;right:4px;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;padding:5px;display:grid;place-items:center}
+.tochtje{flex:1 0 auto;min-width:106px;max-width:190px;min-height:64px;border-radius:18px;background:var(--z);padding:6px 10px 6px 7px;display:flex;align-items:center;gap:8px;text-align:left;font-weight:800;font-size:1.0625rem;line-height:1.15;position:relative;box-shadow:inset 0 -4px 0 rgba(35,24,21,.12)}.tochtje:active{transform:scale(.96)}
+.tochtje:has(em){padding-right:28px}.tochtje small{display:none;font-weight:600;font-size:1rem}.tochtje:only-child{max-width:none}.tochtje:only-child small{display:block}.tochtje i{width:42px;flex:none}.tochtje span{overflow:hidden;text-overflow:ellipsis}.tochtje em{position:absolute;right:4px;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;padding:5px;display:grid;place-items:center}
 .hoogtoe{justify-self:center}@media(max-height:760px){.hoogtoe,.paneel h2{display:none}}
 .thuis .nacht,.thuis .spat{opacity:0}.kwast,.slinger,.loep,.kloptv{transform-box:fill-box;transform-origin:center}.slinger{transform-origin:50% 0}
-@media(min-height:761px) and (max-width:639px){.thuis{--letter:18px}.kamers{grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr))}}
-@media(max-width:350px){.thuis{--letter:13.5px}.huisje{width:calc(100% - 20px)}.paneel{padding:12px 12px calc(var(--b) + 12px);gap:9px}.paneel h1{font-size:21px}.start .knop{padding:6px 11px}.start .hoofd{font-size:18px;min-height:62px}.tochtjes{margin:0 -12px;padding-inline:12px}}
+@media(min-height:761px) and (max-width:639px){.thuis{--letter:calc(22px*var(--groot))}.kamers{grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.thuis{--letter:calc(15px*var(--groot))}.huisje{width:calc(100% - 20px)}.paneel{padding:12px 12px calc(var(--b) + 12px);gap:9px}.paneel h1{font-size:21px}.start .knop{padding:6px 11px}.start .hoofd{font-size:1.125rem;min-height:62px}.tochtjes{margin:0 -12px;padding-inline:12px}}
 @media(prefers-reduced-motion:no-preference){.thuis .nacht{animation:nacht 32s ease-in-out infinite}.thuis .nacht.half{animation-name:schemer}.thuis .spat{animation:hspat 12s infinite}.kwast{animation:kwast 2.4s ease-in-out infinite}@keyframes kwast{0%,40%,100%{transform:none}50%,70%{transform:translate(-8px,-6px) rotate(-8deg)}60%,80%{transform:translate(-4px,3px) rotate(6deg)}}.slinger{animation:wieg 2.8s ease-in-out infinite alternate}.loep{animation:loep 3.6s ease-in-out infinite alternate}@keyframes loep{to{transform:translate(-14px,-16px)}}.kloptv{animation:gloed 1.4s ease-in-out infinite alternate}.pop.sluipt{animation:sluipt 2.6s ease-in-out infinite alternate}@keyframes sluipt{from{transform:translateX(-5px) rotate(-3deg)}to{transform:translateX(4px) rotate(4deg)}}
 .tuin .hup{animation:juich .5s cubic-bezier(.3,1.4,.5,1)}.lok b{animation:lok 1.3s ease-in-out infinite alternate}@keyframes lok{to{transform:scale(1.05)}}}
 @media(max-height:600px){.thuis{--nok:clamp(62px,14vh,80px);--tuin:28px}.paneel{padding-top:12px;gap:8px}.tochtje{min-height:52px}.tochtje i{width:36px}.start{gap:8px}.start .knop{min-height:48px}.start .hoofd{min-height:58px}}
 @media(max-height:520px){.thuis{--tuin:8px}.tuin>svg{visibility:hidden}}
 @media(max-height:520px) and (max-width:350px){.naambord{visibility:hidden}}
 /* breed scherm of liggende telefoon: huis links, knoppen rechts */
-@media(min-width:640px) and (max-aspect-ratio:1/1){.thuis{--letter:20px;--tuin:70px}.paneel{padding-inline:max(16px,calc(50% - 320px))}.tochtjes{margin-inline:0;padding-inline:0}}
+@media(min-width:640px) and (max-aspect-ratio:1/1){.thuis{--letter:calc(22px*var(--groot));--tuin:70px}.paneel{padding-inline:max(16px,calc(50% - 320px))}.tochtjes{margin-inline:0;padding-inline:0}}
 @media(min-width:640px) and (min-aspect-ratio:1/1){
-.thuis{flex-direction:row;justify-content:center;align-items:stretch;gap:clamp(18px,4vw,64px);padding:0 clamp(14px,3.500vw,56px);--nok:clamp(60px,19vh,190px);--tuin:clamp(26px,10vh,96px);--letter:clamp(14px,2.600vh,21px)}
+.thuis{flex-direction:row;justify-content:center;align-items:stretch;gap:clamp(18px,4vw,64px);padding:0 clamp(14px,3.500vw,56px);--nok:clamp(60px,19vh,190px);--tuin:clamp(26px,10vh,96px);--letter:calc(clamp(16px,2.700vh,22px)*var(--groot))}
 .woning{position:static;flex:0 1 760px;min-height:0;height:auto;padding-top:calc(var(--t) + 10px)}.gras{bottom:0;height:calc(var(--tuin) + 7vh)}.huisje{width:100%;max-width:none}
 .kamers{grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr))}.naambord{font-size:calc(var(--nok)*.2)}
 .paneel{flex:0 0 clamp(270px,33vw,390px);width:auto;align-self:center;max-height:calc(100% - 84px);overflow-y:auto;border-radius:28px;margin-top:62px;padding:clamp(14px,3.200vh,26px);gap:clamp(10px,2.200vh,18px);box-shadow:0 8px 28px rgba(35,24,21,.22)}
@@ -373,3 +373,14 @@ input[type=text]#jaar{height:64px}
 .zoekers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.zoekers button{background:var(--vlak);border:3px solid transparent;border-radius:18px;padding:7px 2px 8px;font-weight:800;font-size:var(--m1);line-height:1.1;display:grid;justify-items:center;gap:5px}.zoekers svg{width:78%}.zoekers [aria-pressed=true]{background:var(--zacht);border-color:var(--acc)}.zoekers+label+input{margin-top:10px}
 /* atelier: naam en knop op één regel, kleuren passen altijd */
 .atelier .top{flex-wrap:nowrap}.atelier .top h1{flex:1 1 0;min-width:0;line-height:1.05}@media(max-width:350px){.verfbak{padding-inline:8px}.verf{gap:5px 1px}.atelier .menuknop{padding:0 12px}.stemkaart b{font-size:var(--m1)}.stemkaart .kies{min-width:52px;padding:0 10px}.stemkaart>span{flex-basis:6rem}}
+
+.onder{margin-top:7px;font-size:var(--m1);line-height:1.3}
+.stickers div>span{aspect-ratio:1;width:100%;max-width:116px;margin-inline:auto;display:grid;place-items:center}
+.kiesrond{width:var(--tik);height:var(--tik);margin-left:auto}.kiesrond svg{width:36px}
+/* Grote letters: het huis krijgt twee kolommen en mag scrollen */
+html.groot .kamers{grid-template:repeat(3,minmax(112px,1fr))/repeat(2,minmax(0,1fr))}html.groot .woning{height:auto}html.groot .kamer>svg{min-height:62px}
+@media(prefers-reduced-motion:no-preference){.welkom .kamer{animation:kamerhup .5s cubic-bezier(.3,1.7,.5,1) backwards}.welkom .kamer:nth-child(1){animation-delay:.15s}.welkom .kamer:nth-child(2){animation-delay:.27s}.welkom .kamer:nth-child(3){animation-delay:.39s}.welkom .kamer:nth-child(4){animation-delay:.51s}.welkom .kamer:nth-child(5){animation-delay:.63s}.welkom .kamer:nth-child(6){animation-delay:.75s}@keyframes kamerhup{0%{transform:none}45%{transform:scale(1.09);z-index:2}100%{transform:none}}}
+@media(max-width:350px){.verfbak{padding-inline:12px}.stemkaart .kies{min-width:48px;padding:0 8px}.kamer{padding-inline:2px}.kamer b{padding-inline:0;letter-spacing:-.02em}}
+@media(max-width:350px){.zoekers{grid-template-columns:repeat(3,minmax(0,1fr))}.zoekers svg{width:54px}}html.groot .zoekers{grid-template-columns:repeat(3,minmax(0,1fr))}html.groot .zoekers svg{width:58px}
+/* Grote letters: het huis scrollt, de startknoppen blijven altijd in beeld */
+@media(max-width:639px){html.groot .paneel{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 18px rgba(35,24,21,.16)}html.groot .paneel h2,html.groot .belofte{display:none}html.groot .vers .paneel h1{font-size:1.25rem}}

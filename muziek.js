@@ -242,7 +242,7 @@ function opstel(ctx) {
   galm.buffer = ir; const galmMuz = knopje(1, galm); galm.connect(laag); const fx = knopje(.8, grens); fx.connect(knopje(.14, galm));
   return zaal = { grens, hard, duik, praat, ruimte, muz: laag, galm: galmMuz, fx, stem: knopje(1.1, grens) };
 }
-const HARD = [0, .36, 1];
+const HARD = [0, .5, 1];
 // Speelt een klank. p = het stuk waar hij bij hoort, van = vorige toon (dan glijdt hij ernaartoe).
 function noot(naar, i, m, t, d, v, van) {
   const k = klank(i, m), s = ac.createBufferSource(), g = ac.createGain(), aan = K[i][2], r = K[i][3] || .06, f = k.f ? HZ(m) / k.f : 1; s.buffer = k.b; s.playbackRate.value = f; v *= K[i][0]; t = Math.max(t, ac.currentTime);
@@ -284,6 +284,10 @@ function speel(ctx, thema, sp = 0, laag = 'vol') {
   if (!klok) klok = setInterval(plan, 100); voor(ctx, thema, begin);
 }
 function weg(p, t = .14) { if (!p.b) return; naar(p.uit.gain, 0, t); naar(p.galm.gain, 0, t); setTimeout(() => { p.uit.disconnect(); p.galm.disconnect(); }, 1500); }
+// Langzaam wegzakken als niemand meer tikt, en weer terugkomen.
+let slaapT = 0;
+function sluimer() { if (!nu || !nu.uit) return stop(); naar(nu.uit.gain, 0, 1.7); naar(nu.galm.gain, 0, 1.7); slaapT = setTimeout(() => stop(.05), 5500); }
+function wakker() { clearTimeout(slaapT); if (nu && nu.uit) { naar(nu.uit.gain, sterkte(nu), .3); naar(nu.galm.gain, 1, .3); } }
 function stop(t) { clearInterval(klok); klok = 0; if (nu) { const p = nu; nu = null; weg(p, t); } }
 // Zachter terwijl er iemand praat, met extra ruimte rond de klinkers en medeklinkers.
 const zacht = aan => { if (zaal) { naar(zaal.praat.gain, aan ? .36 : 1, aan ? .06 : .35); naar(zaal.ruimte.gain, aan ? -5 : 0, .1); } };
@@ -319,5 +323,5 @@ const toon = (rij, g = .13) => rij.forEach((f, i) => { const m = Math.round(69 +
 
 /* ---------- 5 voor de rest van de app ---------- */
 // speel(ctx, thema, spanning 0..1, 'vol' | 'rustig' | 'druk'), stop(), zacht(praat er iemand?), doe('goed'), toon([Hz], pauze), stand(0 uit, 1 zacht, 2 gewoon), uit(ctx) = hier de stem op aansluiten
-window.Muziek = { speel, stop, zacht, doe: (n, x) => { if (zaal && EF[n]) EF[n](x); }, toon: (c, r, g) => { opstel(c); toon(r, g); }, stand: zetStand, uit: c => opstel(c).stem, voor, T, nu: () => nu && [nu.thema, nu.laag, nu.nr], _: { K, klank, maat, lied, graad, akkoord, opstel, potje, L, MIX } };
+window.Muziek = { speel, stop, sluimer, wakker, zacht, doe: (n, x) => { if (zaal && EF[n]) EF[n](x); }, toon: (c, r, g) => { opstel(c); toon(r, g); }, stand: zetStand, uit: c => opstel(c).stem, voor, T, nu: () => nu && [nu.thema, nu.laag, nu.nr], _: { K, klank, maat, lied, graad, akkoord, opstel, potje, L, MIX } };
 }
