@@ -9,7 +9,7 @@ let ac, zaal, klok = 0, nu = null, stand = 2; // de geluidskaart, de mengtafel, 
 /* ---------- 1 stukken ---------- */
 // Opgenomen met echte instrumenten (harp, strijkers, hoorn, fluit, klokjes). De opnames komen uit VSCO 2 CE en VCSL, allebei vrij van rechten (CC0). Zelf gecomponeerd.
 // Getal = na zoveel seconden begint het stuk opnieuw. Infinity: het heeft een echt einde en klinkt één keer. In het bestand klinkt daarna nog de galm uit, die over het nieuwe begin heen valt.
-const STUK = { begin: Infinity, zee: 72, kasteel: 200 / 3, nacht: 480 / 7, avontuur: 480 / 7, oerwoud: 57.6, atelier: 1920 / 31, spannend: 240 / 23 };
+const STUK = { begin: Infinity, zee: 45.6, kasteel: 400 / 7, nacht: 480 / 7, avontuur: 480 / 7, oerwoud: 64, atelier: 1920 / 31, spannend: 240 / 23 };
 const BIJ = { piraten: 'zee', onderwater: 'zee', zeemeermin: 'zee', huis: 'kasteel', ridders: 'kasteel', prinses: 'kasteel', eenhoorn: 'kasteel', spook: 'nacht', detective: 'nacht', ruimte: 'nacht', helden: 'avontuur', race: 'avontuur', brandweer: 'avontuur', voetbal: 'avontuur', dino: 'oerwoud', jungle: 'oerwoud', bouw: 'oerwoud' };
 
 /* ---------- 2 mengtafel ---------- */
@@ -43,7 +43,7 @@ function haal(n) {
   return p;
 }
 const LAAG = { vol: 1.25, druk: 1.1, rustig: .62 }, sterkte = p => LAAG[p.laag] * (1 + .1 * p.sp), helder = p => p.laag === 'rustig' ? 5200 : 16000;
-const plekIn = { zee: 24, avontuur: 17.1, oerwoud: 38.4, kasteel: 40 }; // waar een stuk begint: meteen bij een vrolijk deel. Daarna onthoudt hij waar het stuk gebleven was
+const plekIn = { avontuur: 17.1, kasteel: 240 / 7 }; // waar een stuk begint: meteen bij een vrolijk deel. Daarna onthoudt hij waar het stuk gebleven was
 function start(p, t, van) { const s = ac.createBufferSource(); s.buffer = p.b; s.connect(p.toon); s.start(t, van); s.onended = () => s.disconnect(); p.bron = p.bron.filter(x => x.tot > ac.currentTime); p.bron.push({ s, tot: t + p.b.duration - van }); if (STUK[p.stuk]) p.volgend = t + STUK[p.stuk] - van; }
 // Loopt elke halve seconde: zet het stuk op tijd opnieuw klaar, en laat het wegzakken als het moment voorbij is.
 function plan() {
@@ -79,7 +79,7 @@ function weg(p, t = .14) { if (!p.b) return; if (!p.klaar) { onthoud(p); naar(p.
 function stop(t) { clearInterval(klok); klok = 0; if (nu) { const p = nu; nu = null; weg(p, t); } }
 const klinkt = () => !!(nu && nu.b && !nu.klaar && ac.state === 'running');
 // Haalt alles rustig op de achtergrond binnen, zodat de muziek ook zonder internet werkt.
-async function bewaar() { if (!('caches' in window) || (navigator.connection || {}).saveData || (await (await caches.open('schat-muziek-2')).keys()).length > 11) return; for (const n of [...Object.keys(STUK), 'film', 'gevonden', 'feest', 'geluidjes']) { try { await fetch(`muziek/${n}.mp3`); } catch (e) { return; } await new Promise(ok => setTimeout(ok, 400)); } }
+async function bewaar() { if (!('caches' in window) || (navigator.connection || {}).saveData || (await (await caches.open('schat-muziek-3')).keys()).length > 11) return; for (const n of [...Object.keys(STUK), 'film', 'gevonden', 'feest', 'geluidjes']) { try { await fetch(`muziek/${n}.mp3`); } catch (e) { return; } await new Promise(ok => setTimeout(ok, 400)); } }
 
 /* ---------- 4 geluidjes ---------- */
 let toer = 0;
