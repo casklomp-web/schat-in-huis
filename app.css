@@ -654,7 +654,7 @@ html.geluiduit :is(.kt,.leeskaart) .rond{--s:40px;background:var(--vlak);color:v
 .straks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;--letter:1.0625rem}.straks .kamer{height:clamp(112px,17vh,150px);border:4px solid var(--inkt);border-radius:16px;animation:none}
 /* ouders en tips */
 .oblok>span:first-child svg{max-height:52px}.oblok{min-height:72px}.oud1 .mid{gap:14px}.oud1 .oblokken{margin-top:0}
-@media(max-width:350px){.tkaart{gap:10px;padding:8px 10px}.tkaart i{width:46px}.tkaart u{width:40px;height:40px}.waar2{gap:10px}.tabs{margin-inline:-20px;padding-inline:4px}html.groot .tabs button{font-size:.875rem}html.groot .rij .knop{flex:1 1 100%}}
+@media(max-width:350px){.tkaart{gap:10px;padding:8px 10px}.tkaart i{width:46px}.tkaart u{width:40px;height:40px}.waar2{gap:10px}.tabs{margin-inline:-20px;padding-inline:4px}html.groot .tabs button{font-size:.875rem}html.groot .vraagv .mid .rij .knop{flex:1 1 100%}}
 @media(max-height:620px){.start1 .mid{gap:6px;padding-top:16px}.tabs button{min-height:50px}.tabs svg{width:25px;height:25px}.fotoplek{gap:8px}.start1.leeg0 .voet>.knop{min-height:58px}}
 /* gekanteld: het huis links, alle knoppen rechts */
 @media(min-width:560px) and (min-aspect-ratio:1/1){.hoek .paneel{border-radius:28px;padding:10px}.hoek .paneel .tabs{margin:0;border:0;padding:0}.start1 .beeld,.oud1 .beeld{height:auto}.start1 .beeld{overflow:visible}.start1 .beeld>svg.huis{left:3%;width:94%;margin:0}
