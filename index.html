@@ -40,6 +40,36 @@
 <div id="blad" hidden></div>
 <div id="hulp" class="vh" role="status" aria-live="polite"></div>
 <canvas id="feest" aria-hidden="true"></canvas>
+<div id="vangnet" role="alertdialog" aria-modal="true" aria-labelledby="vnk" aria-describedby="vnt" style="position:fixed;inset:0;z-index:30;background:#FFC629;color:#231815" hidden><div><h2 id="vnk">Oeps, er ging iets mis</h2><p id="vnt">Je speurtochten en foto’s staan nog op je telefoon.</p><button class="knop">Opnieuw openen</button></div></div>
+<script>
+// Vangnet: gaat er iets stuk, dan nooit een leeg scherm of een knop die niets doet. Opnieuw openen wist niets.
+(function () {
+  var net = document.getElementById('vangnet'), H = document.documentElement, S = 'schatinhuis.app.1', stil = []; H.classList.add('js');
+  function toon(kop, tekst) {
+    if (!net.hidden) return; if (kop) { document.getElementById('vnk').textContent = kop; document.getElementById('vnt').textContent = tekst; }
+    for (var e = document.body.firstElementChild; e; e = e.nextElementSibling) if (e !== net && !e.inert) { e.inert = true; stil.push(e); }
+    net.hidden = false; net.querySelector('button').focus();
+  }
+  window.Vangnet = toon;
+  net.querySelector('button').addEventListener('click', function () {
+    var k = 1; try { k = 1 + (+sessionStorage.getItem('schat.net') || 0); sessionStorage.setItem('schat.net', k); } catch (e) {}
+    // Alleen terug naar het beginscherm. Speurtochten, foto's en het lopende spel blijven staan. Gaat het weer mis, sla dan ook de film over.
+    try { var o = JSON.parse(localStorage.getItem(S)); if (o) { o.waar = 'begin'; if (k > 1) o.film = 'uit'; localStorage.setItem(S, JSON.stringify(o)); } } catch (e) {}
+    var weer = function () { location.reload(); }, sw = navigator.serviceWorker; setTimeout(weer, 2500); if (!sw) return weer();
+    // Een tweede keer mis: haal de app zelf opnieuw van internet. In deze bewaarplek zit niets van de gebruiker.
+    sw.getRegistration().then(function (r) { if (!r) return; if (r.waiting) r.waiting.postMessage('nu'); if (k > 1 && navigator.onLine) return r.unregister().then(function () { return caches.keys(); }).then(function (l) { return Promise.all(l.filter(function (x) { return /^schat-\d+$/.test(x); }).map(function (x) { return caches.delete(x); })); }); }).then(weer, weer);
+  });
+  // Alleen fouten uit de app zelf. Geluid (muziek.js) mag nooit een spel verstoren.
+  function eigen(u) { u = String(u || ''); return u.indexOf(location.origin) >= 0 && /\.js/.test(u) && !/muziek\.js/.test(u); }
+  addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') return toon(); if (!(e.error instanceof DOMException) && eigen(e.filename)) toon(); }, true);
+  addEventListener('unhandledrejection', function (e) { var r = e.reason; if (r instanceof Error && !(r instanceof DOMException) && eigen((r.stack || '').split('\n').slice(0, 2).join())) toon(); });
+  setTimeout(function () {
+    var app = document.getElementById('app'); if (app.firstElementChild || !net.hidden) return;
+    toon('Het laden duurt lang', 'Heb je internet? Probeer het nog een keer. Je speurtochten en foto’s blijven staan.');
+    var t = setInterval(function () { if (!app.firstElementChild) return; clearInterval(t); net.hidden = true; stil.forEach(function (e) { e.inert = false; }); }, 400); // toch nog gelukt
+  }, 15000);
+})();
+</script>
 <script src="tekeningen.js?v=12"></script>
 <script src="themas.js?v=12"></script>
 <script src="figuren.js?v=12"></script>
