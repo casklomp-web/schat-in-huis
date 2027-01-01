@@ -70,10 +70,10 @@ function start(c) {
     if (n > 1) rij.push(Math.floor(Math.random() * wie.length)); na(erbij, 500);
   }
   function zaklamp() {
-    doel = [3, 5, 7][n]; const B = veld.clientWidth, H = veld.clientHeight, straal = Math.min(B, H) * [.3, .24, .18][n], l = [], k = Object.keys(D.ICON).filter(x => c.spullen.includes(x));
+    doel = [3, 5, 7][n]; let B, H, straal; const meet = () => { B = veld.clientWidth; H = veld.clientHeight; straal = Math.min(B, H) * [.3, .24, .18][n]; }; meet(); const l = [], k = Object.keys(D.ICON).filter(x => c.spullen.includes(x));
     veld.innerHTML = `<div class="donker"></div>`; const don = veld.firstChild, plek = []; for (let i = 0; i < 12; i++) plek.push([(i % 3 + .5) / 3 + (Math.random() - .5) * .12, (Math.floor(i / 3) + .5) / 4 + (Math.random() - .5) * .08]); plek.sort(() => Math.random() - .5);
     plek.forEach((q, i) => { const st = i < doel, b = document.createElement(st ? 'button' : 'span'); b.className = 'verstopt'; if (st) b.setAttribute('aria-label', 'Ster'); b.innerHTML = st ? sterSvg : D.svg('0 0 100 100', D.ICON[k[i % k.length]], '', 4); b.style.left = q[0] * 100 + '%'; b.style.top = q[1] * 100 + '%'; veld.insertBefore(b, don); if (st) l.push({ b, x: q[0], y: q[1], f: Math.random() * 6 }); });
-    let x = B / 2, y = H / 2; const schijn = () => { don.style.background = `radial-gradient(circle ${straal}px at ${x}px ${y}px,rgba(255,240,170,.12) 0 82%,rgba(16,12,40,.96) 100%)`; }; schijn();
+    let x = B / 2, y = H / 2; const schijn = () => { don.style.background = `radial-gradient(circle ${straal}px at ${x}px ${y}px,rgba(255,240,170,.12) 0 82%,rgba(16,12,40,.96) 100%)`; }; schijn(); luister(window, 'resize', () => { const a = x / B, b = y / H; meet(); x = a * B; y = b * H; schijn(); });
     const mik = e => { const r = veld.getBoundingClientRect(); x = e.clientX - r.left; y = e.clientY - r.top; schijn(); }; luister(c.el, 'pointermove', mik); luister(c.el, 'pointerdown', mik);
     const pak = o => { if (af || o.op) return; o.op = 1; o.b.classList.add('gepakt'); c.toon([784, 988], .07); punt(); };
     luister(veld, 'pointerdown', e => { const r = veld.getBoundingClientRect(), a = e.clientX - r.left, b = e.clientY - r.top, o = l.filter(q => !q.op).map(q => ({ q, d: Math.hypot(q.x * B - a, q.y * H - b) })).sort((p, q) => p.d - q.d)[0]; if (o && o.d < 44) pak(o.q); });
