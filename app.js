@@ -42,6 +42,7 @@ const heel = t => t && typeof t === 'object' && typeof t.id === 'string' && Arra
   let ruw = null, stuk = false;
   try { ruw = localStorage.getItem(SLEUTEL); const o = JSON.parse(ruw); if (o && Array.isArray(o.tochten)) st = Object.assign(st, o); else stuk = !!ruw; } catch (e) { stuk = !!ruw; }
   for (const k of ['tochten', 'albums']) if (st[k]) { const l = [].concat(st[k]), h = l.map(heel).filter(Boolean); if (h.length < l.length) stuk = true; st[k] = h; }
+  if (st.kladden) st.kladden = [].concat(st.kladden).filter(x => x && Array.isArray(x.plekken) && Array.isArray(x.kids) && x.sleutel);
   if (stuk) try { localStorage.setItem(SLEUTEL + '.kapot', ruw); } catch (e) {} // nooit iets stilletjes overschrijven
 })();
 if (st.spel && (!Array.isArray(st.spel.sterren) || !(st.spel.i >= 0) || (st.tochten.concat(st.albums || []).find(t => t.id === st.spel.id) || { plekken: [0, 0, 0, 0] }).plekken.length <= st.spel.i)) st.spel = null; // spel uit de eerste versie, met briefjes, of van een route die korter is geworden
@@ -95,15 +96,19 @@ const compleet = t => t === VB || t.plekken.every(p => foto.has(refK(t, p)));
 const HIER = Math.min(screen.width, screen.height) > 600 ? 'dit apparaat' : 'deze telefoon';
 const WEEK = 7 * 864e5, aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`, opsom = l => l.filter(x => x && x[0] !== '0').join(', ').replace(/, ([^,]*)$/, ' en $1');
 const klad = () => st.maak && !st.maak.id && (st.maak.naam || st.maak.plekken.length) ? st.maak : null; // half ingevuld bij Zelf maken
+// Een half ingevulde speurtocht gaat opzij als je iets anders gaat maken of wijzigen. Zo raakt hij nooit stil kwijt, ook niet uit de prullenbak.
+const opzij = () => st.kladden || [], kladden = () => (klad() ? [klad()] : []).concat(opzij());
+const bergKlad = () => { if (klad()) { st.maak.sleutel = 'klad' + Date.now(); st.kladden = [st.maak].concat(opzij()); } st.maak = null; };
+const pakKlad = id => { const i = opzij().findIndex(x => id ? x.sleutel === id : !x.weg); if (i < 0) return; if (id) bergKlad(); else if (st.maak) return; st.maak = st.kladden.splice(id ? st.kladden.findIndex(x => x.sleutel === id) : i, 1)[0]; delete st.maak.sleutel; };
 const plakjes = b => [aantal(Object.keys(b.stickers || {}).length, 'sticker', 'stickers'), aantal(Object.values(b.kunst || {}).filter(k => heeftVerf(k)).length, 'kleurplaat', 'kleurplaten')], plakboek = b => opsom(plakjes(b));
-const vind = id => id === 'klad' ? klad() : id === 'stickerbak' ? st.stickerbak : id === 'stickers' ? plakboek(st) && { id, stickers: st.stickers, kunst: st.kunst } : st.tochten.concat(st.albums || []).find(x => x.id === id);
-const inBak = () => st.tochten.concat(st.albums || [], klad() || [], st.stickerbak || []).filter(x => x.weg);
+const vind = id => id === 'klad' ? klad() : /^klad/.test(id) ? opzij().find(x => x.sleutel === id) : id === 'stickerbak' ? st.stickerbak : id === 'stickers' ? plakboek(st) && { id, stickers: st.stickers, kunst: st.kunst } : st.tochten.concat(st.albums || []).find(x => x.id === id);
+const inBak = () => st.tochten.concat(st.albums || [], kladden(), st.stickerbak || []).filter(x => x.weg);
 const hoogste = (a, b) => { const r = Object.assign({}, a); for (const k in b) r[k] = Math.max(r[k] || 0, b[k]); return r; };
 function gooiWeg(x, nu = Date.now()) {
-  if (x.id !== 'stickers') { x.weg = nu; return x.id || 'klad'; }
+  if (x.id !== 'stickers') { x.weg = nu; return x.id || x.sleutel || 'klad'; }
   const o = st.stickerbak || {}; st.stickerbak = { id: 'stickerbak', weg: nu, stickers: hoogste(o.stickers, st.stickers), kunst: Object.assign({}, o.kunst, st.kunst) }; st.stickers = {}; st.kunst = {}; return 'stickerbak';
 }
-function haalUitBak(x) { if (x !== st.stickerbak) { delete x.weg; return x.id || 'klad'; } st.stickers = hoogste(x.stickers, st.stickers); st.kunst = Object.assign({}, x.kunst, st.kunst); st.stickerbak = null; return 'stickers'; }
+function haalUitBak(x) { if (x !== st.stickerbak) { delete x.weg; return x.id || x.sleutel || 'klad'; } st.stickers = hoogste(x.stickers, st.stickers); st.kunst = Object.assign({}, x.kunst, st.kunst); st.stickerbak = null; return 'stickers'; }
 const telFotos = l => [...foto.keys()].filter(k => l.some(x => k.startsWith(x.id + '/'))).length;
 const fotosVan = l => aantal(telFotos(l), 'foto', 'foto’s');
 const telling = () => `${aantal(levend(st.tochten).length, 'speurtocht', 'speurtochten')}, ${aantal(levend(st.albums).length, 'album', 'albums')} en ${aantal(foto.size, 'foto', 'foto’s')}`;
@@ -111,7 +116,7 @@ function ruimOp(alles) {
   if (!db && bewaard) return; // foto's nog niet bereikbaar: volgende keer
   const l = inBak().filter(x => alles || Date.now() - x.weg > WEEK); if (!l.length) return;
   l.forEach(x => { if (x.id) wisFotos(x.id + '/'); if (st.spel && st.spel.id === x.id) st.spel = null; });
-  st.tochten = st.tochten.filter(x => !l.includes(x)); if (st.albums) st.albums = st.albums.filter(x => !l.includes(x)); if (l.includes(st.maak)) st.maak = null; if (l.includes(st.stickerbak)) st.stickerbak = null; bewaar();
+  st.tochten = st.tochten.filter(x => !l.includes(x)); if (st.albums) st.albums = st.albums.filter(x => !l.includes(x)); if (l.includes(st.maak)) st.maak = null; if (st.kladden) st.kladden = st.kladden.filter(x => !l.includes(x)); if (l.includes(st.stickerbak)) st.stickerbak = null; bewaar();
 }
 // Ook foto's die nergens meer bij horen. Alleen als er geen speurtocht en geen album meer is.
 function wisAlleFotos() { foto.forEach(f => URL.revokeObjectURL(f.url)); foto.clear(); laatste = null; try { if (db) winkel('readwrite').clear(); } catch (e) {} }
@@ -359,8 +364,8 @@ const S = {
   tocht() {
     const t = tocht(st.id), vb = t === VB, h = thema(t.thema), ok = compleet(t);
     // Een kind dat zijn eigen tocht opent, mag de geheime plekken niet meteen zien.
-    const half = !ok && (t.klaar || t.plekken.some(p => foto.has(refK(t, p)))), nog = t.plekken.filter(p => !foto.has(refK(t, p))).length;
-    if (half && !vb && zicht !== t.id) return scherm('44%', h.wereld(0), terugknop('naarbegin') + figuur(t, 'zwaai', 1), `<h1>De speur&shy;tocht van ${esc(t.naam)}</h1><p class="zeg">${t.klaar && nog === t.plekken.length ? `De foto’s staan niet meer op ${HIER}. Dat kan gebeuren als het geheugen vol raakt. Maak ze opnieuw, de route is er nog.` : `Nog niet klaar. ${nog === 1 ? 'Er mist nog 1 foto.' : `Er missen nog ${nog} foto’s.`} Vraag een ouder om verder te gaan.`}</p>`, houd('kijken', I.camera + 'Foto’s afmaken', 'lang '), 'mdn');
+    const half = !ok, nog = t.plekken.filter(p => !foto.has(refK(t, p))).length;
+    if (half && !vb && zicht !== t.id) return scherm('44%', h.wereld(0), terugknop('naarbegin') + figuur(t, 'zwaai', 1), `<h1>De speur&shy;tocht van ${esc(t.naam)}</h1><p class="zeg">${t.klaar && nog === t.plekken.length ? `De foto’s staan niet meer op ${HIER}. Dat kan gebeuren als het geheugen vol raakt. Maak ze opnieuw, de route is er nog.` : `Nog niet klaar. ${nog === 1 ? 'Er mist nog 1 foto.' : `Er missen nog ${nog} foto’s.`} Vraag een ouder om verder te gaan.`}</p>`, houd('kijken', nog === t.plekken.length ? 'Foto’s maken' : 'Foto’s afmaken', 'lang '), 'mdn');
     if (ok && !vb && zicht !== t.id) return scherm(bezigMet(t) ? '32%' : '44%', h.wereld(0), terugknop('naarbegin') + figuur(t, 'zwaai', 1), `<h1>De speur&shy;tocht van ${esc(t.naam)}</h1><p class="zeg">${t.opnieuw ? 'De route is nieuw. Vraag een ouder om de schat opnieuw te verstoppen.' : 'Alles staat klaar. De plekken zijn nog geheim!'}</p><button class="balk vast lang" data-a="kijken" data-vast="kijken">${I.slot}<span>Voor ouders: houd vast<small>Foto’s, schatplek en opties</small></span></button>`, startknop(t), 'mdn');
     const mist = t.plekken.filter(p => !foto.has(refK(t, p))).length;
     return scherm(ok && !vb ? '34%' : '30%', h.wereld(1.1), terugknop('naarbegin'), `<h1>${vb ? 'Voorbeeld: ' : ''}De speur&shy;tocht van ${esc(t.naam)}</h1>
@@ -437,13 +442,13 @@ const S = {
   },
   // Alle speurtochten en albums. Hier staan bewust geen plekken: een kind mag dit scherm openen.
   beheer() {
-    const k = klad(), al = st.albums || [], bak = inBak(), plak = vind('stickers'), n = st.tochten.length + al.length + (k ? 1 : 0), iets = n || plak || st.stickerbak || foto.size, tot = x => new Date(x.weg + WEEK).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+    const kl = kladden(), al = st.albums || [], bak = inBak(), plak = vind('stickers'), n = st.tochten.length + al.length + kl.length, iets = n || plak || st.stickerbak || foto.size, tot = x => new Date(x.weg + WEEK).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
     const kn = (a, id, pic, tekst, wie) => `<button data-a="${a}" data-id="${esc(id)}" aria-label="${tekst}: ${wie}">${pic}${tekst}</button>`;
     const rij = (x, id, pic, naam, uitleg, wie, eerst = '') => `<li class="${x.weg ? 'inbak' : ''}" data-rij="${esc(id)}"><span class="bpic" style="--z:${x.thema ? thema(x.thema).zacht : '#FFEDBD'}">${pic}</span><p><b>${naam}</b><small>${x.weg ? `In de prullenbak tot ${tot(x)}` : uitleg}</small></p><div>${x.weg ? kn('haalweer', id, I.haal, 'Haal terug', wie) : eerst + kn('weg', id, I.bak, 'Weg', wie)}</div></li>`;
     const gemaakt = t => +t.id.slice(1) > 1e12 ? new Date(+t.id.slice(1)).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }) : `${t.plekken.length} plekken`;
     const kaft = a => { const i = a.plekken.findIndex((p, j) => foto.has(kidK(a, j))); return i < 0 ? thema(a.thema).icon : `<i style="${bg(foto.get(kidK(a, i)).url)}"></i>`; };
     return scherm('18%', berging('#FFE8A6'), terugknop('beheerterug'), `<h1>Beheer</h1><p class="zeg">${iets ? `Op ${HIER}: ${telling()}.` : `Er staat nog niets op ${HIER}.`}</p>
-      ${n ? `<section><h2>Speurtochten</h2>${st.tochten.length || k ? `<ul class="beheer">${k ? rij(k, 'klad', thema(k.thema).icon, esc(k.naam || 'Zonder naam'), 'Nog niet af', 'half ingevulde speurtocht', kn('nieuw', 'klad', I.potlood, 'Verder', 'half ingevulde speurtocht')) : ''}${st.tochten.map(t => rij(t, t.id, thema(t.thema).icon, esc(t.naam), `${thema(t.thema).label}<br>${st.spel && st.spel.id === t.id ? 'Wordt nu gespeeld' : compleet(t) ? gemaakt(t) : 'Foto’s nog niet klaar'}`, 'speurtocht van ' + esc(t.naam), kn('wijzig', t.id, I.potlood, 'Wijzig', 'speurtocht van ' + esc(t.naam)))).join('')}</ul>` : '<p class="stil">Nog geen speurtochten.</p>'}</section>
+      ${n ? `<section><h2>Speurtochten</h2>${st.tochten.length || kl.length ? `<ul class="beheer">${kl.map(k => rij(k, k.sleutel || 'klad', thema(k.thema).icon, esc(k.naam || 'Zonder naam'), 'Nog niet af', 'half ingevulde speurtocht', kn('nieuw', k.sleutel || 'klad', I.potlood, 'Verder', 'half ingevulde speurtocht'))).join('')}${st.tochten.map(t => rij(t, t.id, thema(t.thema).icon, esc(t.naam), `${thema(t.thema).label}<br>${st.spel && st.spel.id === t.id ? 'Wordt nu gespeeld' : compleet(t) ? gemaakt(t) : 'Foto’s nog niet klaar'}`, 'speurtocht van ' + esc(t.naam), kn('wijzig', t.id, I.potlood, 'Wijzig', 'speurtocht van ' + esc(t.naam)))).join('')}</ul>` : '<p class="stil">Nog geen speurtochten.</p>'}</section>
       <section id="albums"><h2>Albums</h2>${al.length ? `<ul class="beheer">${al.map(a => rij(a, a.id, kaft(a), esc(a.naam), `${thema(a.thema).label}<br>${datum(a.datum)}`, `album van ${esc(a.naam)}, ${datum(a.datum)}`)).join('')}</ul>` : '<p class="stil">Nog geen albums. Die komen hier als de schat gevonden is.</p>'}${levend(al).length > 19 ? '<p class="stil">De app bewaart 24 albums. Komt er een bij, dan gaat de oudste weg.</p>' : ''}</section>` : ''}
       ${plak || st.stickerbak ? `<section><h2>Stickers en kleuren</h2><ul class="beheer">${[plak, st.stickerbak].filter(Boolean).map(x => rij(x, x.id, figuurSvg('onderwater', 'blij'), 'Stickers en kleurplaten', plakboek(x), 'stickers en kleurplaten')).join('')}</ul></section>` : ''}
       ${bak.length ? `<section id="bak"><h2>Prullenbak</h2><p class="stil">${bak.length} weggegooid${telFotos(bak) ? `, samen ${fotosVan(bak)}` : ''}. Na een week wist de app ${bak.length > 1 ? 'ze' : 'het'} echt.</p><div class="rij">${bak.length > 1 ? knop('haalalles', 'Haal alles terug', 'wit groei') : ''}${knop('bakleeg', 'Nu leegmaken', 'wit groei')}</div></section>` : ''}
@@ -746,7 +751,7 @@ const A = {
     m.id = 't' + Date.now(); st.tochten.unshift(m); st.id = zicht = m.id; st.vlug = null; ga('tocht'); zetKlaar(m); volgendeRef();
   },
   instellingen() { const van = st.waar; if (!blad.hidden) sluit(); if (van !== 'beheer') st.instVan = van; ga('instellingen'); },
-  waarfotos() { openBlad(`<h2 id="bk">Waar blijven mijn foto’s?</h2><p>Alleen op ${HIER}, in deze app. Ze worden nergens heen gestuurd, ook niet naar de maker van de app.</p><p>Ze staan dus ook niet in je fotoalbum, en ze verhuizen niet mee naar een andere telefoon. Een album bewaren? Open het in de Schatkamer en tik op Deel.</p><p>Ze gaan weg als je een speurtocht of album weggooit, of de app van je telefoon haalt.</p>${knop('dicht', 'Begrepen')}`); },
+  waarfotos() { openBlad(`<h2 id="bk">Waar blijven mijn foto’s?</h2><p>Alleen op ${HIER}, in deze app. Ze worden nergens heen gestuurd, ook niet naar de maker van de app.</p><p>Ze staan dus ook niet in je fotoalbum, en ze verhuizen niet mee naar een andere telefoon. Een album bewaren? Open het in de Schatkamer en tik op Deel.</p><p>Gooi je een speurtocht of album weg, dan kun je die nog een week terughalen. Daarna zijn de foto’s echt weg. Haal je de app van je telefoon, dan zijn ze meteen weg.</p>${knop('dicht', 'Begrepen')}`); },
   insterug() { if (st.spel && st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; ga(st.instVan || 'begin', 'terug'); },
   filmbij() { st.film = st.film === 'uit' ? 'aan' : 'uit'; tikje(); opnieuw(); },
   beheer() { const van = st.beheerVan = st.waar; ruimOp(); ga('beheer'); if (van === 'kamer' && $('albums')) $('albums').scrollIntoView(); },
@@ -786,7 +791,7 @@ const A = {
   },
   stuuraandenken() { if (!teJong && magTot > Date.now()) return A.nudelen(); poort(() => openBlad(`<h2 id="bk">Klaar om te delen</h2><p>Kies hierna zelf waar hij heen gaat, bijvoorbeeld WhatsApp, Instagram of je fotoalbum.</p>${knop('nudelen', 'Kies een app')}${knop('dicht', 'Terug', 'wit')}`)); },
   async nudelen() { if (!kaart) return; const d = { files: [kaart] }; if (navigator.canShare && navigator.canShare(d)) return delen(d); const a = document.createElement('a'); a.href = URL.createObjectURL(kaart); a.download = kaart.name; a.click(); toast('Het aandenken is bewaard als afbeelding.'); },
-  nieuw() { if (!blad.hidden) sluit(); gat = null; const k = klad(); st.maak = k && !k.weg ? k : leeg(); st.stap = 0; maakVan = st.waar === 'beheer' ? 'beheer' : 'begin'; ga('maak'); },
+  nieuw(d) { if (!blad.hidden) sluit(); gat = null; if (d && /^klad\d/.test(d.id)) pakKlad(d.id); if (!klad() || klad().weg) { bergKlad(); pakKlad(); } st.maak = st.maak || leeg(); st.stap = 0; maakVan = st.waar === 'beheer' ? 'beheer' : 'begin'; ga('maak'); },
   open(d) { st.id = d.id; zicht = null; ga(d.id === 'voorbeeld' ? 'geef' : 'tocht'); zetKlaar(tocht(d.id)); }, kijken() { zicht = st.id; delete tocht(st.id).opnieuw; toonScherm('in'); }, naarbegin() { ga('begin', 'terug'); }, naartocht() { ga(st.id === 'voorbeeld' ? 'begin' : 'tocht', 'terug'); }, album() { ga('album'); },
   hervat() { if (!blad.hidden) sluit(); if (st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; ga(st.spel.eind ? 'einde' : 'spel'); wakker(true); },
   installeer() { openBlad(`<h2 id="bk">Op je beginscherm</h2><ol><li>Tik in Safari op de deelknop: het vierkantje met de pijl omhoog. Zie je hem niet, tik dan eerst op de drie puntjes.</li><li>Kies <b>Zet op beginscherm</b>. Staat het er niet, scrol dan omlaag of tik op meer.</li><li>Laat <b>Open als webapp</b> aan staan als je dat ziet, en tik op <b>Voeg toe</b>.</li></ol>${knop('dicht', 'Begrepen')}`); },
@@ -794,7 +799,7 @@ const A = {
   lft(d) { st.maak.lft = d.id; tikje(); toonScherm(); }, kidweg(d) { st.maak.kids.splice(+d.i, 1); toonScherm(); },
   plek(d) { const l = st.maak.plekken, i = l.indexOf(d.id); fout = ''; if (i >= 0) { l.splice(i, 1); gat = st.maak.id ? { i, id: d.id } : null; } else if (l.length < 8) { if (gat && gat.id !== d.id) l.splice(gat.i, 0, d.id); else l.push(d.id); gat = null; } else fout = 'Acht plekken is het maximum. Tik er eerst een uit.'; tikje(); toonScherm(); },
   schud() { const m = st.maak, o = m.plekken.join(); for (let k = 0; k < 9 && m.plekken.join() === o; k++) m.plekken = D.makeRng(Math.random()).shuffle(m.plekken); tikje(); toonScherm(); },
-  maakterug() { if (st.stap) { st.stap--; ga('maak', 'terug'); } else if (st.maak.id) { st.id = st.maak.id; st.maak = null; ga(maakVan === 'beheer' ? maakVan : 'tocht', 'terug'); } else ga(maakVan, 'terug'); },
+  maakterug() { if (st.stap) { st.stap--; ga('maak', 'terug'); } else if (st.maak.id) { st.id = st.maak.id; st.maak = null; pakKlad(); ga(maakVan === 'beheer' ? maakVan : 'tocht', 'terug'); } else ga(maakVan, 'terug'); },
   maakverder() {
     if (st.stap === 1) { voegToe('kid'); if (!st.maak.naam.trim()) { fout = 'Vul eerst in voor wie de speurtocht is.'; toonScherm(); $('naam').focus(); return; } }
     st.stap++; ga('maak');
@@ -805,20 +810,20 @@ const A = {
     const g = st.spel, o = tocht(m.id); if (!bezigMet(o) || spelPast(o, m)) return A.echtklaar();
     openBlad(`<h2 id="bk">Het spel stopt dan</h2><p>${esc(o.naam)} is bij raadsel ${g.i + 1} van ${o.plekken.length}. Dat past niet meer bij wat je hebt veranderd. De sterren van dit spel zijn dan weg.</p>${knop('nietklaar', 'Niets veranderen')}${houd('echtklaar', 'Toch opslaan', 'lang ')}`);
   },
-  nietklaar() { sluit(); st.id = st.maak.id; st.maak = null; ga(maakVan === 'beheer' ? maakVan : 'tocht', 'terug'); },
+  nietklaar() { sluit(); st.id = st.maak.id; st.maak = null; pakKlad(); ga(maakVan === 'beheer' ? maakVan : 'tocht', 'terug'); },
   echtklaar(vers) {
     if (!blad.hidden) sluit(); const m = st.maak; if (!m) return; if (vers !== true) { const i = st.tochten.findIndex(t => t.id === m.id), o = st.tochten[i]; if (schatNu(o) !== schatNu(m)) m.verhuisd = true; st.tochten[i] = m; if (st.spel && st.spel.id === m.id && !spelPast(o, m)) { st.spel = null; wisFotos(m.id + '/spel/'); } if (o.plekken.join() !== m.plekken.join()) delete m.album; }
-    st.id = zicht = m.id; st.maak = null; goed(); ga('tocht');
+    st.id = zicht = m.id; st.maak = null; pakKlad(); goed(); ga('tocht');
   },
   // Wijzig en Weg, vanaf Beheer, de speurtocht of het album. Is het slot nog dicht, dan eerst even vasthouden.
   wijzig(d) {
     wegId = (d && d.id) || st.id; if (slotOpen || zicht === wegId || (st.waar === 'tocht' && !compleet(vind(wegId)))) return A.echtwijzig();
     openBlad(`<h2 id="bk">Speurtocht van ${esc(vind(wegId).naam)} wijzigen?</h2><p>Kijkt er een kind mee? De geheime plekken komen zo in beeld.</p>${knop('dicht', 'Terug')}${houd('echtwijzig', 'Wijzigen', 'lang ')}`);
   },
-  echtwijzig() { if (!blad.hidden) sluit(); maakVan = st.waar; if (st.waar === 'beheer') slotOpen = true; st.id = zicht = wegId; st.maak = JSON.parse(JSON.stringify(tocht(st.id))); st.stap = 0; gat = null; ga('maak'); },
+  echtwijzig() { if (!blad.hidden) sluit(); maakVan = st.waar; if (st.waar === 'beheer') slotOpen = true; st.id = zicht = wegId; bergKlad(); st.maak = JSON.parse(JSON.stringify(tocht(st.id))); st.stap = 0; gat = null; ga('maak'); },
   weg(d) {
     wegId = (d && d.id) || st.id; const x = vind(wegId); if (!x || x.weg) return; if (slotOpen || zicht === wegId) return A.echtweg();
-    const uit = wegId === 'stickers' ? ['Stickers en kleurplaten', plakboek(x), 'jullie speurtochten en albums'] : x.datum ? ['Album van ' + esc(x.naam), `het album met ${fotosVan([x])}`, 'jullie speurtochten en stickers'] : wegId === 'klad' ? ['Deze speurtocht', 'wat je hebt ingevuld', 'al het andere'] : ['Speurtocht van ' + esc(x.naam), `de route${telFotos([x]) ? ' en ' + fotosVan([x]) : ''}`, 'jullie albums en stickers'];
+    const uit = wegId === 'stickers' ? ['Stickers en kleurplaten', plakboek(x), 'jullie speurtochten en albums'] : x.datum ? ['Album van ' + esc(x.naam), `het album met ${fotosVan([x])}`, 'jullie speurtochten en stickers'] : /^klad/.test(wegId) ? ['Deze speurtocht', 'wat je hebt ingevuld', 'al het andere'] : ['Speurtocht van ' + esc(x.naam), `de route${telFotos([x]) ? ' en ' + fotosVan([x]) : ''}`, 'jullie albums en stickers'];
     openBlad(`<h2 id="bk">${uit[0]} weggooien?</h2>${wegblijft(uit[1], uit[2])}${st.spel && st.spel.id === wegId ? '<p>Jullie zijn hem nu aan het spelen. Dat spel stopt dan ook.</p>' : ''}<p class="stil">Spijt? Je kunt het een week lang terughalen.</p>${knop('dicht', 'Bewaren')}${houd('echtweg', 'Weggooien')}`);
   },
   echtweg() {
@@ -829,11 +834,11 @@ const A = {
   haalweer(d) { const x = vind(d.id); if (!x) return; const rijId = haalUitBak(x); slik = Date.now() + 400; goed(); opnieuw(); naarRij(rijId, 'weg'); hulp.textContent = 'Teruggehaald.'; },
   haalalles() { inBak().forEach(haalUitBak); goed(); opnieuw(); app.querySelector('.mid').scrollTop = 0; toast('Alles staat er weer.'); },
   allesweg() {
-    const l = opsom([aantal(levend(st.tochten).length, 'speurtocht', 'speurtochten'), aantal(levend(st.albums).length, 'album', 'albums'), klad() && !klad().weg && 'een half ingevulde speurtocht'].concat(plakjes(st))), los = !l; // los: alleen nog foto's van het voorbeeld
+    const l = opsom([aantal(levend(st.tochten).length, 'speurtocht', 'speurtochten'), aantal(levend(st.albums).length, 'album', 'albums'), aantal(levend(kladden()).length, 'half ingevulde speurtocht', 'half ingevulde speurtochten')].concat(plakjes(st))), los = !l; // los: alleen nog foto's van het voorbeeld
     openBlad(`<h2 id="bk">Alles weggooien?</h2>${wegblijft(l || fotosVan([{ id: 'voorbeeld' }]) + ' van het voorbeeld', 'je instellingen')}<p class="stil">${los ? 'Dit kun je niet terugdraaien.' : 'Spijt? Je kunt alles een week lang terughalen.'}</p>${knop('dicht', 'Bewaren')}${slotOpen && !los ? knop('echtalles', 'Alles weggooien', 'wit') : houd('echtalles', 'Alles weggooien')}`);
   },
   echtalles() {
-    sluit(); const nu = Date.now(); levend(st.tochten).concat(levend(st.albums), klad() && !klad().weg ? klad() : [], vind('stickers') || []).forEach(x => gooiWeg(x, nu)); st.vlug = null; slotOpen = true;
+    sluit(); const nu = Date.now(); levend(st.tochten).concat(levend(st.albums), levend(kladden()), vind('stickers') || []).forEach(x => gooiWeg(x, nu)); st.vlug = null; slotOpen = true;
     if (!inBak().length) wisAlleFotos(); opnieuw(); const b = $('bak'); if (b) { b.scrollIntoView({ block: 'end' }); b.querySelector('button').focus({ preventScroll: true }); } hulp.textContent = 'Alles is weggegooid. Je kunt het een week lang terughalen.';
   },
   // Dit is de enige stap die niet terug kan. Daarom altijd vasthouden, ook als het slot al open is.
@@ -1019,7 +1024,9 @@ for (const x of ['gesturestart', 'gesturechange']) document.addEventListener(x, 
 
 // Vanaf de tips-pagina's: ?thema=ridders opent meteen een nieuwe speurtocht in dat thema.
 const wens = new URLSearchParams(location.search).get('thema');
-if (wens && TH.some(t => t.id === wens)) { st.maak = Object.assign(leeg(), { thema: wens }); st.stap = 0; st.waar = 'maak'; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+if (wens && TH.some(t => t.id === wens)) { bergKlad(); st.maak = Object.assign(leeg(), { thema: wens }); st.stap = 0; st.waar = 'maak'; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+// Ging de app dicht tijdens Wijzigen? Dan terug naar de speurtocht, op slot: de geheime plekken staan anders zo in beeld.
+if (st.maak && st.maak.id) { if (st.waar === 'maak') { st.id = st.maak.id; st.waar = tocht(st.id) ? 'tocht' : 'begin'; } st.maak = null; pakKlad(); }
 openDb().then(() => { ruimOp(); if (/beheer|instellingen/.test(st.waar)) st.waar = 'begin'; if (st.spel && st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; toonScherm(); if (/spel|kaart/.test(st.waar)) wakker(true); if (st.waar === 'kaart') kaartLoop(); startKlaar(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !ingebed) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
