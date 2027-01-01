@@ -405,3 +405,17 @@ html.groot .thuis:not(.loopt) .start small{display:none}
 .beheer .inbak{background:#fff;border:2px dashed var(--rand)}.inbak .bpic{filter:grayscale(1);opacity:.55}.beheer .inbak button{background:var(--zacht);box-shadow:none;padding-inline:12px}
 .wegblijft{list-style:none;margin:0;padding:0;display:grid;line-height:1.35;background:var(--vlak);border-radius:18px;padding:4px 14px}.wegblijft li{display:flex;gap:11px;align-items:flex-start;padding:8px 0}.wegblijft li+li{border-top:2px solid #E5DCD5}.wegblijft svg{width:22px;flex:none;margin-top:1px}
 @media(max-height:620px){#blad>div:has(.wegblijft){gap:10px;padding-top:18px;max-height:94%}}
+/* geluid uit: een streep door elk luidsprekertje, en op het beginscherm een teken bij het tandwiel */
+html.geluiduit :is([data-a^=lees],.luid){position:relative}html.geluiduit :is([data-a^=lees],.luid)::after{content:"";position:absolute;left:50%;top:50%;width:var(--s,36px);height:4px;margin:-2px 0 0 calc(var(--s,36px)/-2);border-radius:2px;background:#C02A17;box-shadow:0 0 0 1.5px var(--r,#fff);transform:rotate(45deg)}
+html.geluiduit .lees{--r:var(--zacht)}html.geluiduit .lees::after{left:33px}html.geluiduit .lees.reus{--s:50px}html.geluiduit .lees.reus::after{left:47px}html.geluiduit .bol{--s:58px;--r:var(--zacht)}html.geluiduit .luid{--s:27px;--r:var(--zacht)}html.geluiduit .luid::after{height:3px;margin-top:-1.5px}
+html.geluiduit :is(.kt,.leeskaart) .rond{--s:40px;background:var(--vlak);color:var(--inkt);box-shadow:inset 0 0 0 2px var(--rand);--r:var(--vlak)}
+.balk .luid{width:24px}.rond{position:relative}.rond>.luid{position:absolute;right:-7px;bottom:-5px;width:27px;height:27px;border-radius:50%;background:#fff;border:2px solid var(--inkt);display:grid;place-items:center}.thuis .rond>.luid svg{width:15px}html.geluiduit .rond>.luid{position:absolute;--s:19px;--r:#fff}
+.dof{opacity:.45}
+/* praat de stem, dan is de knop een stopknop */
+.praat svg{display:none}.praat::before{content:"";flex:none;width:20px;height:20px;border-radius:5px;background:currentColor}.bol.praat::before{width:32px;height:32px;border-radius:8px}
+/* speelteken op de kaartjes */
+.tochtje u{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--acc);display:grid;place-items:center;margin-left:auto;text-decoration:none}.tochtje u svg{width:17px;margin-left:2px;fill:currentColor}.tochtje:has(u){padding-right:8px}.start .hoofd>svg{width:18px}.heeft:not(.loopt) .start [data-a=snel]{font-size:1.125rem}@media(max-width:350px){.heeft:not(.loopt) .start [data-a=snel]{font-size:1.0625rem}.heeft .start [data-a=snel] small{display:none}html.groot .heeft .start [data-a=snel]{font-size:1rem}}
+/* de schatplek heeft een kistje */
+.tik.schatje{min-width:40px;height:40px;border-radius:20px;background:var(--geel);padding:0;top:-12px;right:-9px}.tik.schatje svg{width:26px}.route .eind{position:relative;padding-right:22px}.route .tik.schatje{top:-13px;right:-7px;min-width:36px;height:36px}.route .tik.schatje svg{width:23px}
+.letop{display:flex;align-items:center;gap:12px;background:#FFF0B0;border:2px solid var(--inkt);border-radius:16px;padding:10px 14px;line-height:1.35;text-align:left}.letop svg{width:34px;flex:none}.plekfoto{width:min(150px,24vh);margin:auto}
+.vast.lang.duwt::before{transition-duration:1.8s}
