@@ -234,16 +234,16 @@ const S = {
   maak() {
     const m = st.maak, n = m.plekken.length, h = thema(m.thema);
     const top = terugknop('maakterug') + `<div class="stap" role="img" aria-label="Stap ${st.stap + 1} van 3">${[0, 1, 2].map(i => `<i class="${i <= st.stap ? 'ja' : ''}"></i>`).join('')}</div>`;
-    const f = fout ? `<p class="fout schud" role="alert">${fout}</p>` : '';
+    const f = fout ? `<p class="fout schud" role="alert">${fout}</p>` : '', fig = `<span class="figuur breedfig" aria-hidden="true">${figuurSvg(m.thema, 'blij')}</span>`; // alleen te zien op een breed scherm
     if (st.stap === 0) return scherm('32%', h.wereld(1.15), top, `<div><h1>${h.label}</h1><p class="zeg" style="margin-top:6px">${h.tagline}</p></div><div class="themas">${TH.map(t => `<button class="thema" style="--z:${t.zacht}" data-a="thema" data-id="${t.id}" aria-pressed="${m.thema === t.id}"><i>${t.icon}</i>${lab(t.label)}</button>`).join('')}</div>`, knop('maakverder', 'Verder'));
-    if (st.stap === 1) return scherm('19%', h.wereld(0), top, `<h1>Wie gaan er zoeken?</h1>
+    if (st.stap === 1) return scherm('19%', h.wereld(0), top + fig, `<h1>Wie gaan er zoeken?</h1>
       <div><label for="naam">Voor wie is het?</label><input type="text" id="naam" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Voornaam" value="${esc(m.naam)}"></div>
       <div><label for="kid">Wie zoeken er mee?</label><form class="rij" data-f="kid"><input type="text" id="kid" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="send" placeholder="Voornaam (mag leeg)"><button class="knop wit">Erbij</button></form>
       <div class="chips">${m.kids.map((k, i) => `<button data-a="kidweg" data-i="${i}" aria-label="${esc(k)} weghalen">${esc(k)} ×</button>`).join('')}</div></div>
       <div><span class="label">Hoe oud zijn ze?</span><div class="keus">${[['4-5', '4 en 5 jaar', 'Plaatjes, en de stem leest voor'], ['6-7', '6 en 7 jaar', 'Rijmpjes, puzzels en geheimschrift'], ['8-10', '8 tot en met 10 jaar', 'Lastige puzzels en een kluiscode']].map(a => `<button data-a="lft" data-id="${a[0]}" aria-pressed="${m.lft === a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('')}</div></div>`, f + knop('maakverder', 'Verder'));
     const R = [['keuken', 'Keuken'], ['woonkamer', 'Woonkamer'], ['gang', 'Gang'], ['badkamer', 'Badkamer en was'], ['boven', 'Slaapkamer'], ['buiten', 'Buiten']];
     const tegel = (id, l) => { const i = m.plekken.indexOf(id); return `<button class="tegel" data-a="plek" data-id="${esc(id)}" aria-pressed="${i >= 0}">${icoon(id)}<span>${l}</span>${i >= 0 ? `<span class="tik" aria-label="nummer ${i + 1}">${i === n - 1 && n > 2 ? I.kruis : i + 1}</span>` : ''}</button>`; };
-    return scherm('19%', h.wereld(0), top, `<h1>Kies de plekken</h1><p class="zeg">Tik er 3 tot 8 aan, op volgorde. Bij de laatste ligt de schat.</p>
+    return scherm('19%', h.wereld(0), top + fig, `<h1>Kies de plekken</h1><p class="zeg">Tik er 3 tot 8 aan, op volgorde. Bij de laatste ligt de schat.</p>
       <section><h2>Eigen plek</h2><form class="rij" data-f="eigen" style="margin-top:10px"><input type="text" id="eigen" maxlength="16" aria-label="Naam van je eigen plek" autocomplete="off" enterkeyhint="send" placeholder="Bijvoorbeeld piano"><button class="knop wit">Erbij</button></form>${m.plekken.some(eigen) ? `<div class="tegels">${m.plekken.filter(eigen).map(p => tegel(p, esc(naam(p)))).join('')}</div>` : ''}</section>
       ${R.map(r => `<section><h2>${r[1]}</h2><div class="tegels">${P.PLACES.filter(p => p.room === r[0]).map(p => tegel(p.id, lab(p.label))).join('')}</div></section>`).join('')}`,
       f + `<div class="rij">${n > 2 ? knop('schud', 'Hussel', 'wit') : ''}${knop('maakklaar', n < 3 ? `Kies er nog ${3 - n}` : `Klaar met ${n} plekken`, 'groei')}</div>`);
@@ -448,6 +448,8 @@ function toonScherm(r = '') {
   if (r) app.focus({ preventScroll: true });
   bewaar();
 }
+// Gedraaid of een ander formaat: kijk opnieuw of alles past, zonder het scherm opnieuw te tekenen.
+addEventListener('resize', () => { const m = app.querySelector('.mid'); if (!m) return; m.style.justifyContent = ''; if (m.scrollHeight > m.clientHeight + 2) m.style.justifyContent = 'flex-start'; });
 const ga = (w, r = 'in') => { fout = ''; stil(); if ($('toast')) $('toast').remove(); st.waar = w; toonScherm(r); hoor(); if (w === 'kaart') kaartLoop(); };
 // De terugknop van de telefoon gaat een scherm terug in plaats van de app uit.
 const TERUG = { ouders: 'naarbegin', atelier: 'atelierterug', tocht: 'naarbegin', snel: 'naarbegin', kamer: 'naarbegin', geef: 'naartocht', maak: 'maakterug', spel: 'pauze', kaart: 'pauze', schat: 'pauze', einde: 'eindklaar' };
@@ -728,8 +730,8 @@ function confetti(bij = 'einde') {
   const c = $('feest'), x = c.getContext('2d'), s = Math.min(2, devicePixelRatio || 1), W = c.width = innerWidth * s, H = c.height = innerHeight * s, K = ['#E8412A', '#fff', '#5BB8F0', '#C7A6F2', '#86C06A', '#FFC629'];
   const l = Array.from({ length: 110 }, (_, i) => ({ x: Math.random() * W, y: -Math.random() * H * .8, v: (2.5 + Math.random() * 3) * s, d: (Math.random() - .5) * 2 * s, r: Math.random() * 6, k: K[i % 6], g: (6 + Math.random() * 7) * s }));
   // Niet over de tekst: op het witte vel dooft de confetti uit.
-  const v = app.querySelector('.mid,.verhaal'), rand = v ? v.offsetTop * s : H, uit = 70 * s;
-  const t0 = performance.now(); (function f(t) { x.clearRect(0, 0, W, H); if (t - t0 > 6000 || st.waar !== bij) return; l.forEach(p => { p.y += p.v; p.x += p.d; p.r += .08; const z = (rand - p.y) / uit; if (z <= 0) return; x.save(); x.globalAlpha = Math.min(1, z); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.k; x.fillRect(-p.g / 2, -p.g / 3, p.g, p.g / 1.6); x.restore(); }); requestAnimationFrame(f); })(t0);
+  const v = app.querySelector('.mid,.verhaal'), rand = v ? v.offsetTop * s : H, uit = 70 * s, naast = v && v.offsetLeft > innerWidth * .3 ? v.offsetLeft * s : 0; // op een breed scherm ligt het vel ernaast
+  const t0 = performance.now(); (function f(t) { x.clearRect(0, 0, W, H); if (t - t0 > 6000 || st.waar !== bij) return; l.forEach(p => { p.y += p.v; p.x += p.d; p.r += .08; const z = Math.max(rand - p.y, naast - p.x) / uit; if (z <= 0) return; x.save(); x.globalAlpha = Math.min(1, z); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.k; x.fillRect(-p.g / 2, -p.g / 3, p.g, p.g / 1.6); x.restore(); }); requestAnimationFrame(f); })(t0);
 }
 
 // Het laadscherm staat ongeveer twee seconden, gerekend vanaf het openen van de app.
