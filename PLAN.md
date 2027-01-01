@@ -4,6 +4,11 @@
 1. Stemmen afmaken (loopt).
 2. De tuin: staat erin sinds schat-21. Nog te doen: de tien raadsels van glijbaan, zandbak, tuintafel, trampoline en vogelhuisje inspreken (haal de plek dan uit TUIN_STIL in app.js) en twee gezinnen in hun eigen tuin laten spelen.
 3. Pakketten voor speciale dagen, met elk een eigen spelletje.
+## Zo zit de app in elkaar (sinds schat-21)
+- Onderin drie vaste plekken: Spelen (begin), Kinderhoek (hoek) en Ouders.
+- Een speurtocht maken gaat met één vraag per scherm: wie, oud, waar, tuin, thema, route (stappen in app.js).
+- Zet geen nieuwe knoppen op het begin. Extra's horen bij Kinderhoek of Ouders.
+- t.ligt houdt bij of de schat er ligt: 0 is nog verstoppen, 1 is klaar.
 ## Altijd
 - Elke versie krijgt een label in GitHub (schat-21 enzovoort). Terugzetten: haal dat label op en zet het live met een hoger nummer.
 - Nieuwe versie: verhoog het nummer in sw.js en achter ?v= in index.html.
