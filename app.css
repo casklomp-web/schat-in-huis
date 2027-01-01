@@ -602,3 +602,7 @@ html.geluiduit :is(.kt,.leeskaart) .rond{--s:40px;background:var(--vlak);color:v
 /* het beginscherm blijft zoals het was, maar uit de buurt van de camera-uitsparing */
 @media(min-width:560px) and (min-aspect-ratio:1/1){.thuis .top{padding-left:max(16px,calc(var(--l) + 8px));padding-right:max(16px,calc(var(--r) + 8px))}}
 @media(min-width:640px) and (min-aspect-ratio:1/1){.thuis{padding-left:max(clamp(14px,3.500vw,56px),calc(var(--l) + 8px));padding-right:max(clamp(14px,3.500vw,56px),calc(var(--r) + 8px))}}
+
+/* instellingen en beheer op een breed scherm: de berging staat op de grond, met een rustige muur erboven */
+@media(min-width:560px) and (min-aspect-ratio:1/1){.plat>.beeld{inset:0 var(--vel) 0 0;height:auto}.plat>.beeld>svg{left:0;margin:0;width:100%;height:auto;top:auto;bottom:max(16%,72px);aspect-ratio:3/1}}
+@media(min-width:521px) and (max-aspect-ratio:999/1000){.plat>.beeld{height:22%}}
