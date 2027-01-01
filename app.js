@@ -1029,4 +1029,5 @@ if (wens && TH.some(t => t.id === wens)) { bergKlad(); st.maak = Object.assign(l
 if (st.maak && st.maak.id) { if (st.waar === 'maak') { st.id = st.maak.id; st.waar = tocht(st.id) ? 'tocht' : 'begin'; } st.maak = null; pakKlad(); }
 openDb().then(() => { ruimOp(); if (/beheer|instellingen/.test(st.waar)) st.waar = 'begin'; if (st.spel && st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; toonScherm(); if (/spel|kaart/.test(st.waar)) wakker(true); if (st.waar === 'kaart') kaartLoop(); startKlaar(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !ingebed) navigator.serviceWorker.register('sw.js').catch(() => {});
+setTimeout(() => { if (muziekStand() && navigator.serviceWorker && navigator.serviceWorker.controller) Muziek.bewaar().catch(() => {}); }, 12000); // de muziek ook zonder internet
 }

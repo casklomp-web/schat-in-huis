@@ -11,3 +11,6 @@ Foto's blijven op de telefoon. Verwijder je de app van je beginscherm, dan zijn 
 Nieuwe versie: vervang de bestanden en verhoog het nummer bovenaan in sw.js en achter ?v= in index.html.
 
 Fotoherkenning: MobileNetV2 (Apache-licentie 2.0), draait op de telefoon zelf.
+
+Muziek
+Zelf gecomponeerd voor deze app. De instrumenten zijn opnames uit VSCO 2 Community Edition en de Versilian Community Sample Library (Versilian Studios), allebei CC0: vrij te gebruiken.

@@ -1,7 +1,7 @@
-/* De muziek van Schat in Huis. De telefoon maakt alles zelf, er zijn geen geluidsbestanden.
+/* De muziek van Schat in Huis: opgenomen stukken voor de muziek, en kleine geluidjes die de telefoon zelf maakt.
    1 KLANKEN   elk instrument wordt een keer uitgerekend en daarna als kort geluidje afgespeeld; dat kost een telefoon bijna niets
-   2 LIEDJES   per thema een wijsje met een A- en een B-deel, akkoorden, bas, begeleiding en slagwerk
-   3 SPELER    zet steeds een maat klaar en regelt de lagen: vol, rustig (raadsels) en druk (spelletjes)
+   2 STUKKEN   welk stuk bij welk thema hoort
+   3 SPELER    laat een stuk naadloos rondlopen en regelt de lagen: vol, rustig (raadsels) en druk (spelletjes)
    4 EFFECTEN  knop, goed, fout, foto, gevonden, sterren, kaartstuk, kist; altijd in de toonsoort van de muziek */
 {
 const SR = 32000, TAU = Math.PI * 2, HZ = m => 440 * 2 ** ((m - 69) / 12);
@@ -94,141 +94,18 @@ function klank(i, m) {
   const b = ac.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); k = { b, f: houd ? Math.round(f) : f }; potje.set(s, k); return k;
 }
 
-/* ---------- 2 liedjes ---------- */
-// Wijsje: elke maat is een groepje, elk teken een achtste. 1-7 = toon van de ladder, 8 en 9 = hoge 1 en 2, ' = octaaf hoger, komma = octaaf lager,
-// # en b = verhoogd en verlaagd, - = aanhouden, . = stilte, (12) = twee zestienden. Akkoorden: 1-7, ! = groot, m = klein, 4/5 = halve maat elk.
-// t = grondtoon, l = ladder, m = achtsten per maat, z = swing. solo: [eerste, tweede instrument], dub: speelt een octaaf hoger mee.
-// Met + ervoor speelt dub altijd mee, met _ ervoor als tweede stem eronder. mv = hoe hard het wijsje is.
-// bas en beg: 1 3 5 8 = tonen van het akkoord, x = heel akkoord. slag: naam en patroon, /2 = om de twee maten.
+/* ---------- 2 de stukken ---------- */
+// Opgenomen met echte instrumenten (harp, strijkers, hoorn, fluit, klokjes). De opnames komen uit VSCO 2 CE en VCSL, allebei vrij van rechten (CC0). Zelf gecomponeerd.
+// Getal = na zoveel seconden begint het stuk opnieuw. In het bestand klinkt daarna nog de galm uit, die over het nieuwe begin heen valt.
+const STUK = { huis: 1920 / 23, film: 3840 / 53, zee: 72, kasteel: 200 / 3, nacht: 480 / 7, avontuur: 480 / 7, oerwoud: 57.6, atelier: 1920 / 31, spannend: 240 / 23 };
+const BIJ = { piraten: 'zee', onderwater: 'zee', zeemeermin: 'zee', ridders: 'kasteel', prinses: 'kasteel', eenhoorn: 'kasteel', spook: 'nacht', detective: 'nacht', ruimte: 'nacht', helden: 'avontuur', race: 'avontuur', brandweer: 'avontuur', voetbal: 'avontuur', dino: 'oerwoud', jungle: 'oerwoud', bouw: 'oerwoud' };
 const L = { gr: [0, 2, 4, 5, 7, 9, 11], kl: [0, 2, 3, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10] };
-const T = {
-  huis: { t: 67, bpm: 104, z: .14, v: 0.8,
-    A: '11326-5- 3-1-2--- 11326-5- 8-7-6--- 33549-7- 6-5-3--- 11326-5- 4-2-1--.', a: '1/4 1/5 1/4 6/2 1/5 4/1 1/4 5/1',
-    B: '6---5-6- 8---5--- 6---5-6- 3---2-1- 4-4-3-2- 5--65--- 6-6-7-8- 9---7-5-', b: '4 1 4 6 2 1 4/5 5',
-    solo: ['fluit', 'marimba'], dub: '+klok', bas: ['bas', '1..15...'], beg: ['uke', 'x.xx.xx.'], tapijt: 'strijk', slag: 'kick 5...4... klap ..4...4. shaker 3243' },
-  piraten: { t: 62, l: 'kl', m: 6, bpm: 165, v: 1, mv: 1.1,
-    A: "1-23-1 5-5543 4-64-2 5--5-- 1-23-1 5-58-7 6-45-7,# 1--1-.", a: '1 1 4 5! 1 1/7 4/5! 1',
-    B: "5-77-6 5-43-- 4-66-5 4-32-- 5-77-6 5-78-- 9-87-4 5--5-5", b: '3 3 4 7 3 1 7 5!',
-    solo: ['accordeon', 'fluit'], dub: 'fluit', bas: ['tuba', '1..5..'], beg: ['gitaar', '..x..x'], tapijt: 'strijk', slag: 'kick 8..... tom ...6.. tamb ..5..5 golf/4 3.....' },
-  dino: { t: 60, bpm: 98, v: 1, mv: 1.1,
-    A: '1-1-5-3- 1-1-4--- 1-1-5-3- 2-5,-2--- 1-1-5-3- 6-6-4--- 5-5-6-7- 8---1-..', a: '1 1/4 1 5 1 4 5 1',
-    B: '4-(44)6-4-. 5---3--- 4-(44)6-4-. 5------- 6-(66)8-6-. 5-3-1--- 2-2-4-3- 2---5,---', b: '4 1 4 1 4 1 2 5',
-    solo: ['fagot', 'klarinet'], dub: 'marimba', bas: ['tuba', '1...5...'], beg: ['pizz', '..x...x.'], tapijt: 'koor', slag: 'kick 9...7... tom ....6.65 hout ..4...4. wind/4 2.......' },
-  ruimte: { t: 64, l: 'kl', bpm: 100, v: 1.05,
-    A: '5---8-7- 5-----3- 4---6-5- 3------- 5---8-7- 9-----7- 8-7-6-7- 5-------', a: '1 1 4 6 1 7 6 3',
-    B: "3-4-5-8- 7---5--- 4-5-6-8- 7------- 3-4-5-8- 9---7--- 8---7-6- 5---7#---", b: '6 3 4 7 6 7 4 5!',
-    solo: ['synth', 'theremin'], dub: 'glas', bas: ['synthbas', '1.11.1.1'], beg: ['glas', '1234321234543212'], tapijt: 'koor', slag: 'kick 6...6... hat ..4...4. klap ....4... shaker 2121' },
-  ridders: { t: 62, bpm: 108, v: 0.92,
-    A: "1-(11)13-5- 8---5--- 6-(66)65-4- 5------- 1-(11)13-5- 8---9--- 3'-9-7-6- 8-(55)58---", a: '1 1 4 5 1 1/5 1/5 1',
-    B: "1---3-5- 6---4--- 5---3--- 2------- 1---3-5- 6---8--- 7-6-5-6- 5---(55)55-", b: '1 4 1 5 6 4 5 5',
-    solo: ['koper', 'fluit'], dub: '_koper', bas: ['tuba', '1...5...'], beg: ['harp', 'x.x.x.x.'], tapijt: 'strijk', slag: 'pauk 8...5... roffel 5.336.33 hoef .3.3.3.3' },
-  eenhoorn: { t: 69, bpm: 112, v: 1,
-    A: '3-585-3- 4-6---4- 2-474-2- 3-5----- 3-585-3- 4-6-9-8- 7-5-6-7- 8-------', a: '1 4 5 1 1 2 5 1',
-    B: "8-9-3'--- 9-8-7--- 6-7-8--- 7-6-5--- 4-5-6--- 5-6-8--- 9-7-5-7- 8-7-5---", b: '6 5 4 5/1 2 1 5 1/5',
-    solo: ['doos', 'fluit'], dub: 'klok', bas: ['bas', '1...5...'], beg: ['harp', '12343212'], tapijt: 'koor', slag: 'hoef 5.345.34 shaker 3232 tri/2 4.......' },
-  onderwater: { t: 65, bpm: 106, v: 1.35, mv: 1.15,
-    A: '5.3.5-.6 5.3.1--- 4.2.4-.5 4.2.7,--- 5.3.5-.6 8.6.4--- 5.4.2-.7, 1-------', a: '1 1 2 5 1 4 5 1',
-    B: '6.6.8-.6 5.5.3--- 6.6.8-.9 8-5----- 6.6.8-.6 5.3.1--- 2.3.4-.6 5-------', b: '4 1 4 1 4 1 2 5',
-    solo: ['steel', 'fluitje'], dub: '_steel', bas: ['bas', '1..35.3.'], beg: ['marimba', '..x..x.x'], tapijt: 'koor', slag: 'kick 6...6... conga ..5..5.4 shaker 3435 bubbel/2 ....5...' },
-  jungle: { t: 65, bpm: 116, v: 1, mv: 1.35,
-    A: '1.(33)5.6.5 3.(11)2.1.. 1.(33)5.6.8 6.(55)6.5.. 8.(66)8.9.8 6.(55)6.5.3 4.(44)3.2.3 1-..1.1.', a: '1 1 1 4/1 4 4/1 2/5 1',
-    B: "5-6-8--- (55)6.5..3. 5-6-9--- (66)8.6..5. 5-6-3'--- 9-7-6--- 4-(45)6-8-- 7-5-....", b: '1 1 5 4 1 5/4 4 5',
-    solo: ['marimba', 'panfluit'], dub: 'panfluit', bas: ['bas', '1..1..5.'], beg: ['uke', '.x.x.xx.'], tapijt: 'koor', slag: 'congal 8..5..7. conga ..64.6.5 shaker 4252 hout ...5..5. krekel/2 ......3.' },
-  spook: { t: 65, l: 'kl', bpm: 96, z: .2, v: 0.82, mv: 1.15,
-    A: '1---5--- 4#-5-3--- 1---6--- 5-4-5--- 1---5--- 4#-5-8--- 7#-5-6-4- 1-------', a: '1 1 6 5! 1 1 5!/4 1',
-    B: '1.1.2.3. 2.1.7,#... 1.1.2.3. 5.4#.5... 6.6.5.4. 5.5.4.3. 4.3.2.1. 7,#---5---', b: '1 5! 1 5! 4 1 4 5!',
-    solo: ['theremin', 'klarinet'], dub: 'xylo', bas: ['pizz', '1...5...'], beg: ['pizz', '..x...x.'], tapijt: 'koor', slag: 'tik 6...6... tak ..5...5. kick 5...4... wind/2 4....... xylo/4 ......4.' },
-  detective: { t: 67, l: 'kl', bpm: 104, z: .32, v: 1.35,
-    A: '1.3.5--4 3.1..... 1.3.5--8 7------- 6.6.5.4. 3.3.2.1. 6-4-2-7,#- 1-......', a: '1 1 1 3 4 1 2/5! 1',
-    B: '8--75--- 4.5.4.3. 8--75--- 9.8.7.5. 6--54--- 5--43--- 4.3.2.4. 5---7,#---', b: '1 4 1 7 4 1 2 5!',
-    solo: ['klarinet', 'vibra'], dub: 'vibra', bas: ['bas', '1.3.5.3.'], beg: ['gitaar', '..x..x..'], tapijt: 'vibra', slag: 'kick 4...4... knip ..6...6. borstel 4.434.43' },
-  helden: { t: 64, bpm: 126, v: 1,
-    A: '1--5,1-3- 5---3--- 4--6,4-6- 5------- 1--5,1-3- 5---8--- 7--65-7- 8-------', a: '1 1/6 4 5 1 1/6 5 1',
-    B: "8---5-8- 9---7b-9- 3'---9-8- 5------- 8---5-8- 9---8-9- 9-8-7-6- 7---9---", b: '6b! 7b! 1 1 6b! 7b! 5 5',
-    solo: ['koper', 'strijk'], dub: '_strijk', bas: ['synthbas', '1.11.11.'], beg: ['gitaar', 'x.xx.x.x'], tapijt: 'strijk', slag: 'kick 8..5.8.. snare ..7...7. hat 5353 bekken/8 5.......' },
-  bouw: { t: 67, bpm: 112, z: .26, v: 1, mv: 1.4,
-    A: '1.1.5,.1. 3.3.2--- 1.1.5,.1. 3.5.4--- 6.6.5.3. 4.4.3.1. 2.3.4.2. 1...1...', a: '1 1/5 1 1/4 4/1 4/1 5 1',
-    B: '5-5.6.5. 3-3.5--- 4-4.5.4. 2-2.4--- 5-5.6.5. 8-8.6--- 5.4.3.2. 5---5,---', b: '1 1 2 5 1 4 1/5 5',
-    solo: ['klarinet', 'xylo'], dub: '+xylo', bas: ['tuba', '1...5...'], beg: ['banjo', '..x...x.'], tapijt: 'accordeon', slag: 'kick 7...7... klap ..6...6. aambeeld ......5. hout 3.3.3.33' },
-  voetbal: { t: 65, bpm: 120, v: 0.85, mv: 1.1,
-    A: '1-1-3-5- 6--56--- 1-1-3-5- 2--12--- 1-1-3-5- 6--58--- 7-7-6-7- 8-5-8...', a: '1 4 1 5 1 4 5 1',
-    B: '8--75--- 6--54--- 5--43--- 2---5--- 8--75--- 6--58--- 9-8-7-6- 5-5-5...', b: '1 4 1 5 1 4 5 5',
-    solo: ['koper', 'accordeon'], dub: '_koper', bas: ['tuba', '1.5.1.5.'], beg: ['accordeon', '.x.x.x.x'], tapijt: 'koor', slag: 'kick 8...8... klap 7.7.777. roffel ....5.55 snare ..6...6. bekken/4 5.......' },
-  prinses: { t: 62, m: 6, bpm: 132, v: 1.2,
-    A: "3---5- 8---7- 6---8- 5----- 4---6- 5---3- 2-3-4- 3-----", a: '1 6 4 1 2 1 5 1',
-    B: "6---7- 8---6- 5---6- 5---3- 4---5- 6b---4- 5-6-7- 9-----", b: '4 4 1 1 2 4m 5 5',
-    solo: ['doos', 'strijk'], dub: 'fluit', bas: ['bas', '1.....'], beg: ['harp', '..x.x.'], tapijt: 'strijk', slag: 'tri/2 4..... shaker ..3.3. borstel 3.....' },
-  race: { t: 64, l: 'dor', bpm: 138, v: 1.15, mv: 1.35,
-    A: '1.13.14. 5.54.3.. 1.13.14. 3.31.7,.. 1.13.14. 5.57.8.. 8.76.54. 1-..1.1.', a: '1 1 1 4/7 1 1 4/7 1',
-    B: "5---7--- 9---8-7- 6---8--- 5------- 5---7--- 9---8-7- 8-8-9-9- 3'---9---", b: '3 7 4 1 3 7 4/7 1/7',
-    solo: ['puls', 'synth'], dub: 'gitaar', bas: ['synthbas', '11.11.11'], beg: ['gitaar', 'x..x..x.'], tapijt: 'synth', slag: 'kick 8...8... snare ..7...7. hat 5454 shaker 2323 bekken/8 5.......' },
-  zeemeermin: { t: 64, m: 6, bpm: 112, v: 1,
-    A: '1-23-5 6--5-- 1-23-5 2----- 3-45-8 7--6-- 5-43-2 1-----', a: '1 4/1 1 5 1 3/4 1/5 1',
-    B: '8--7-6 5--3-- 6--5-4 3----- 8--7-6 5--8-- 9-87-6 5-----', b: '4 1 2 6 4 1 2/5 5',
-    solo: ['koor', 'fluit'], dub: 'klok', bas: ['bas', '1..5..'], beg: ['harp', '123432'], tapijt: 'strijk', slag: 'shaker 3.23.2 tri/4 4..... golf/2 4.....' },
-  brandweer: { t: 65, bpm: 126, v: 0.87, mv: 1.25,
-    A: '5.3.5.3. 5-6-8--- 5.3.5.3. 4-3-2--- 5.3.5.3. 5-6-8--- 9-8-7-9- 8---....', a: '1 1/4 1 5 1 1/4 5 1',
-    B: "8.8.6.6. 8-6-5--- 4.4.6.6. 5---3--- 8.8.6.6. 8-9-3'--- 9-9-8-6- 7-5-7...", b: '4 1 2 1 4 1 2 5',
-    solo: ['klarinet', 'koper'], dub: '_koper', bas: ['tuba', '1.5.1.5.'], beg: ['banjo', '.x.x.x.x'], tapijt: 'accordeon', slag: 'kick 7...7... snare 32623263 klok/2 6...6...' },
-  atelier: { t: 65, bpm: 96, z: .2, v: 1,
-    A: '3.5.6-5- 3.5.2--- 3.5.6-8- 7-6-5--- 6-5-3-5- 4-3-1--- 2.3.4-7,- 1-------', a: '1 5 1/4 5/1 4/1 2/1 5 1',
-    B: '4-5-6--- 5-3-1--- 4-5-6-8- 5------- 6-7-8--- 7-6-5--- 4-3-2-4- 5-------', b: '4 1 4 1 6 3 2 5',
-    solo: ['fluitje', 'marimba'], dub: 'klok', bas: ['bas', '1...5...'], beg: ['uke', 'x..x.xx.'], tapijt: 'strijk', slag: 'borstel ..4...4. shaker 3232 kick 4.......' },
-  // Voor de kist opengaat: hartslag en tromgeroffel, in de toonsoort van het thema dat net klonk.
-  spannend: { t: 0, bpm: 112, v: 2, A: '........ ........ ........ ........', a: '5 5 5 5', B: '........ ........ ........ ........', b: '5 5 5 5', solo: ['strijk', 'strijk'], dub: '', bas: ['pizz', '1..1....'], beg: ['strijk', ''], tapijt: 'strijk', slag: 'pauk 8..6.... roffel 5454545454545454' }
-};
-T.film = { ...T.huis, bpm: 114, z: 0, solo: ['koper', 'fluit'], dub: '+klok', bas: ['tuba', '1...5...'], beg: ['pizz', 'x.xxx.x.'], slag: 'kick 7...6... roffel ..5.3353 tamb 4343 bekken/8 4.......' };
-
 const graad = (x, t, l) => { const k = x[0] - 1; let m = t + l[k % 7] + 12 * (k / 7 | 0); for (const c of x.slice(1)) m += { "'": 12, ',': -12, '#': 1, b: -1 }[c] || 0; return m; };
 const akkoord = (x, t, l) => { const k = x[0] - 1, g = graad(x, t, l), op = j => l[(k + j) % 7] + 12 * ((k + j) / 7 | 0) - l[k], vast = /[!m]/.test(x); return [g, g + (x.includes('!') ? 4 : x.includes('m') ? 3 : op(2)), g + (vast ? 7 : op(4))]; };
-const inVak = (m, laag) => laag + ((m - laag) % 12 + 12) % 12;
-const leesWijs = s => s.split(' ').map(q => { const r = []; let p = 0, h = 1; for (const [x] of q.matchAll(/[1-9][#b',]*|[-.()]/g)) { if (x === '(') h = .5; else if (x === ')') h = 1; else { if (x === '-') { if (r.length) r[r.length - 1].d += h; } else if (x !== '.') r.push({ x, t: p, d: h }); p += h; } } r.lengte = p; return r; });
-const leesSlag = s => { const q = s.split(' '), r = []; for (let i = 0; i < q.length; i += 2) { const [n, om = 1] = q[i].split('/'); r.push({ n, om: +om, p: q[i + 1] }); } return r; };
-const af = new Map(); // voorgelezen liedjes
-function lied(naam) {
-  let d = af.get(naam); if (d && naam !== 'spannend') return d; const o = T[naam], m = o.m || 8, t = o.t || grond.t, l = o.t ? L[o.l || 'gr'] : grond.l;
-  d = { ...o, m, t, l, A: leesWijs(o.A), B: leesWijs(o.B), a: o.a.split(' '), b: o.b.split(' '), slag: leesSlag(o.slag) }; d.vul = (d.slag.find(x => /roffel|snare|conga|tom|hout/.test(x.n)) || {}).n; d.stoer = /snare|roffel|bekken/.test(o.slag); af.set(naam, d); return d;
-}
 
 /* ---------- 3 speler ---------- */
-let klok = 0, nu = null, stand = 2, grond = { t: 67, l: L.gr };
-const teken = (s, i, m) => s ? s[Math.round(i * s.length / m)] : '.';
-// Schrijft een maat uit: rijtjes van [groep, instrument, toon, begin, duur, kracht, vorige toon]. Tijden in achtsten.
-// Vorm: A A B A en dan vier maten adempauze. In de tweede ronde wisselen de instrumenten.
-function maat(d, nr, laag, sp) {
-  const r = [], i = nr % 36, deel = i >> 3, b = i % 8, ronde = nr / 36 | 0, B = deel === 2, w = B ? d.B : d.A, ak = (B ? d.b : d.a)[b % d.a.length].split('/').map(x => akkoord(x, d.t, d.l)), m = d.m, rust = laag === 'rustig', druk = laag === 'druk';
-  const bij = t => ak[ak.length > 1 && t >= m / 2 ? 1 : 0], ligging = t => bij(t).map(x => inVak(x, 57)).sort((x, y) => x - y);
-  const solo = d.solo[(ronde + B) % 2], tweede = d.solo[(ronde + B + 1) % 2];
-  if (!rust && deel < 4) {
-    let van = 0; const onder = d.dub[0] === '_', altijd = d.dub[0] === '+', dub = d.dub.replace(/[_+]/, ''), vol = deel === 1 || deel === 3 || druk;
-    for (const [j, n] of w[b % w.length].entries()) {
-      const z = w[b % w.length][j + 1], h = graad(n.x, d.t, d.l), v = (d.mv || 1) * (.9 + .16 * Math.sin((b + n.t / m) / 8 * Math.PI)) * (n.t % 4 === 0 ? 1 : n.t % 2 === 0 ? .92 : .84), lang = z && z.x === n.x ? n.d * .7 : n.d - (n.d > 1 ? .12 : .06); r.push(['m', solo, h, n.t, lang, v, van]); van = h;
-      if (n.d > 2 && /marimba|xylo|steel|banjo/.test(solo)) for (let k = 1; k < n.d * 2 - 1; k++) r.push(['m', solo, h, n.t + k / 2, .5, v * (.38 + .2 * (k % 2))]); // lange tonen roffelen
-      if (dub && (vol || altijd) && !onder) r.push(['m', dub, h + 12 > 91 ? h : h + 12, n.t, lang, v * .36]);
-      if ((onder && vol) || deel === 3) { const q = bij(n.t).map(x => inVak(x, h - 15)).filter(x => h - x > 2).sort((x, y) => y - x)[0]; if (q) r.push(['m', onder ? dub : solo, q, n.t, lang, v * .42]); }
-      if (vol && n.d >= 3 && n.t + n.d >= m - 1) { const q = ligging(n.t), a = n.t + n.d; [q[1], q[2], q[0] + 12].forEach((x, j) => r.push(['h', tweede === 'koor' || tweede === 'theremin' ? 'glas' : tweede, x + 12, a - 1.5 + j / 2, .5, .3])); }
-    }
-  }
-  if (rust && b < 2 && (i >> 3) % 2 === 0) for (const n of w[b]) if (n.d >= 1 && n.t % 2 === 0) r.push(['h', 'vibra', graad(n.x, d.t, d.l), n.t, 3, .5]); // een vleugje van het wijsje, zodat je weet waar je bent
-  const [bi, bp] = d.beg, pat = rust ? (m === 8 ? '1.2.4.3.' : '1.23.2') : bp, stil = K[bi][2];
-  for (let j = 0; j < pat.length; j++) {
-    const x = pat[j], t = j * m / pat.length; if (x === '.') continue; const q = ligging(t); q.push(q[0] + 12, q[1] + 12);
-    if (x === 'x') q.slice(0, 3 + (d.m === 8 && !stil)).forEach((h, k) => r.push(['h', bi, h, t + (stil ? 0 : (j % 4 ? 3 - k : k) * .045), stil ? .7 : 1.9, (j % 4 ? .5 : .62)]));
-    else r.push(['h', rust && stil ? 'harp' : bi, q[x - 1] + (rust ? 12 : 0), t, 2.4, rust ? (/pizz|gitaar|banjo/.test(bi) ? 1 : .8) : .62]);
-  }
-  const [sx, sb] = d.bas, si = rust ? 'bas' : sx; for (let j = 0; j < sb.length; j++) {
-    const x = sb[j]; if (x === '.' || (rust && j % (m / 2))) continue; const c = bij(j), g = inVak(c[0], 40), q = x === '1' ? g : x === '3' ? g + c[1] - c[0] : x === '8' ? g + 12 : g + 7 > 53 ? g - 5 : g + 7; r.push(['b', si, q, j, rust ? 3 : 1.6, rust ? .55 : j ? .8 : 1]);
-  }
-  if (d.tapijt && (B || deel === 3 || rust || sp > .5 || !d.beg[1])) ak.forEach((_, k) => ligging(k * m / 2).forEach(h => r.push(['t', d.tapijt, h, k * m / 2, m / ak.length + .1, rust ? .8 : 1])));
-  if (!rust) {
-    for (const s of d.slag) if (nr % s.om === 0) for (let j = 0; j < s.p.length; j++) if (s.p[j] !== '.') r.push(['s', s.n, 0, j * m / s.p.length, 0, s.p[j] / 9 * (.9 + sp * .15)]);
-    if (druk) for (let j = 0; j < m * 2; j++) r.push(['s', 'shaker', 0, j / 2, 0, j % 4 === 2 ? .5 : .26]);
-    if (d.vul && (b === 7 || (deel === 4 && b === 3))) for (let j = 0; j < 4; j++) r.push(['s', d.vul, 0, m - 2 + j / 2, 0, .4 + j * .13]);
-    if (b === 0 && deel < 4 && deel !== 1 && nr) r.push(['s', d.stoer ? 'bekken' : 'tri', 0, 0, 0, .35]);
-  }
-  return r;
-}
-const MIX = { m: [.5, 0, .2], h: [.34, -.28, .22], b: [.5, 0, .02], s: [.72, .14, .08], t: [.09, .3, .4] }; // per groep: sterkte, links/rechts, galm
+let klok = 0, nu = null, stand = 2;
+const grond = { t: 62, l: L.gr }; // alle stukken staan in D of passen daarbij, dus de geluidjes ook
 const knopje = (v, naar) => { const g = ac.createGain(); g.gain.value = v; if (naar) g.connect(naar); return g; };
 function opstel(ctx) {
   if (zaal && ac === ctx) return zaal; ac = ctx; nu = null;
@@ -253,42 +130,38 @@ function noot(naar, i, m, t, d, v, van) {
   if (d) { const u = Math.max(t + d, t + aan + .01 || 0); if (aan || u < eind) { g.gain.setTargetAtTime(0, aan ? u : t + d, r); eind = Math.min(aan ? 1e9 : eind, (aan ? u : t + d) + r * 6); } }
   s.connect(g).connect(naar); s.onended = () => g.disconnect(); s.start(t); s.stop(eind);
 }
-const zwaai = (x, z) => { const i = Math.floor(x), f = x - i; return i % 2 ? i + z + f * (1 - z) : i + f * (1 + z); };
-function plan() {
-  const p = nu; if (!p || !p.b) return; const n = ac.currentTime; if (p.t < n + .01) p.t = n + .05;
-  while (p.t < n + .45) {
-    const d = p.d, druk = p.laag === 'druk', E = 30 / (d.bpm * (1 + p.sp * .08 + (druk ? .05 : 0)));
-    for (const [g, i, m, t, du, v, van] of maat(d, p.nr, p.laag, p.sp)) noot(p.b[g], i, m, p.t + zwaai(t, d.z || 0) * E + (g === 'h' ? Math.random() * .008 : 0), du * E, v * (.94 + Math.random() * .1), van);
-    p.t += d.m * E; p.nr++;
-  }
+// Haalt een stuk op en houdt er hooguit drie vast, want uitgepakt kost een stuk veel geheugen.
+const pot = new Map();
+function haal(n) {
+  if (pot.has(n)) { const p = pot.get(n); pot.delete(n); pot.set(n, p); return p; }
+  const p = fetch(`muziek/${n}.mp3`).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).then(b => new Promise((ok, nee) => { const q = ac.decodeAudioData(b, ok, nee); if (q && q.catch) q.catch(() => {}); }));
+  p.catch(() => pot.delete(n)); pot.set(n, p);
+  const groot = [...pot.keys()].filter(x => STUK[x] > 20); if (groot.length > 2) pot.delete(groot[0]);
+  return p;
 }
-const LAAG = { vol: 1, druk: 1.06, rustig: 1.15 }, sterkte = p => LAAG[p.laag] * (p.laag === 'rustig' ? 1 : p.d.v);
 const naar = (par, v, t) => { const n = ac.currentTime; par.cancelScheduledValues(n); par.setValueAtTime(par.value, n); par.setTargetAtTime(v, n, t); };
-// Rekent alvast uit wat een liedje nodig heeft, in kleine hapjes zodat het scherm niet blijft hangen.
-const nodig = d => { if (d.nodig) return d.nodig; const s = new Map(); for (let n = 0; n < 72; n++) for (const l of n < 8 ? ['vol', 'rustig'] : ['vol']) for (const [, i, m] of maat(d, n, l, 1)) s.set(i + wortel(i, m), [i, m]); return d.nodig = [...s.values(), ['shaker', 0]]; };
-async function voor(ctx, naam, eerst) {
-  opstel(ctx); const l = nodig(lied(naam)); let t0 = performance.now(), n = 0;
-  if (potje.size > 150) { const s = new Set(l.map(([i, m]) => i + wortel(i, m))); for (const k of potje.keys()) if (!s.has(k)) potje.delete(k); } // oude themas opruimen
-  for (const [i, m] of l) { if (potje.has(i + wortel(i, m))) continue; klank(i, m); if (eerst && ++n === 14) eerst(); if (performance.now() - t0 > 12) { await new Promise(ok => setTimeout(ok, 0)); t0 = performance.now(); } }
-  if (eerst) eerst();
-}
+const LAAG = { vol: 1.25, druk: 1.35, rustig: .8 }, sterkte = p => LAAG[p.laag] * (p.laag === 'rustig' ? 1 : 1 + .1 * p.sp), helder = p => p.laag === 'rustig' ? 4200 : 16000;
+const plekIn = {}; // waar een stuk gebleven was; het gaat daar verder en begint dus niet steeds opnieuw
+function start(p, t, van) { const s = ac.createBufferSource(); s.buffer = p.b; s.connect(p.toon); s.start(t, van); s.onended = () => s.disconnect(); p.bron = p.bron.filter(x => x.tot > ac.currentTime); p.bron.push({ s, tot: t + p.b.duration - van }); p.volgend = t + STUK[p.stuk] - van; }
+function plan() { const p = nu; if (!p || !p.b) return; if (p.volgend - ac.currentTime < 2.5) start(p, Math.max(p.volgend, ac.currentTime + .02), 0); }
 function speel(ctx, thema, sp = 0, laag = 'vol') {
-  if (!T[thema]) return; opstel(ctx);
-  if (nu && nu.thema === thema) { const p = nu; p.sp = sp; if (p.laag === laag) return; const rust = laag === 'rustig'; if (p.laag === 'rustig') p.nr = 0; p.laag = laag; if (p.b) { naar(p.uit.gain, sterkte(p), .25); naar(p.b.m.gain, rust ? 0 : MIX.m[0], rust ? .2 : .02); naar(p.b.s.gain, rust ? 0 : MIX.s[0], rust ? .2 : .02); } return; }
-  const oud = nu, d = lied(thema), p = nu = { thema, sp, laag, nr: 0, d }; if (d.v && T[thema].t) grond = { t: d.t, l: d.l }; if (oud) weg(oud);
-  const begin = () => {
-    if (nu !== p || p.b) return; p.uit = knopje(sterkte(p), zaal.muz); p.galm = knopje(1, zaal.galm); p.b = {};
-    for (const g in MIX) { const [v, lr, ga] = MIX[g], k = p.b[g] = knopje((g === 'm' || g === 's') && p.laag === 'rustig' ? 0 : v); if (lr && ac.createStereoPanner) { const s = ac.createStereoPanner(); s.pan.value = lr; k.connect(s).connect(p.uit); } else k.connect(p.uit); if (ga) k.connect(knopje(ga, p.galm)); }
-    p.t = ac.currentTime + (oud ? .22 : .12); plan();
-  };
-  if (!klok) klok = setInterval(plan, 100); voor(ctx, thema, begin);
+  const stuk = BIJ[thema] || thema; if (!STUK[stuk]) return; opstel(ctx);
+  if (nu && nu.stuk === stuk) { const p = nu; if (p.laag === laag && p.sp === sp) return; p.sp = sp; p.laag = laag; if (p.b) { naar(p.uit.gain, sterkte(p), .5); naar(p.toon.frequency, helder(p), .4); } return; }
+  haalKort(); const oud = nu, p = nu = { stuk, sp, laag, bron: [] }; if (oud) weg(oud, .45);
+  if (!klok) klok = setInterval(plan, 500);
+  haal(stuk).then(b => {
+    if (nu !== p) return; p.b = b; p.uit = knopje(0, zaal.ruimte); p.toon = ac.createBiquadFilter(); p.toon.type = 'lowpass'; p.toon.Q.value = .5; p.toon.frequency.value = helder(p); p.toon.connect(p.uit);
+    const van = stuk === 'spannend' ? 0 : plekIn[stuk] || 0; start(p, ac.currentTime + .03, van); naar(p.uit.gain, sterkte(p), van || oud ? .5 : .12);
+  }).catch(() => { if (nu === p) nu = null; }); // geen internet en nog niet bewaard: dan is het even stil
 }
-function weg(p, t = .14) { if (!p.b) return; naar(p.uit.gain, 0, t); naar(p.galm.gain, 0, t); setTimeout(() => { p.uit.disconnect(); p.galm.disconnect(); }, 1500); }
+function weg(p, t = .14) { if (!p.b) return; plekIn[p.stuk] = Math.max(0, STUK[p.stuk] - (p.volgend - ac.currentTime)) % STUK[p.stuk]; naar(p.uit.gain, 0, t); setTimeout(() => { p.bron.forEach(x => { try { x.s.stop(); } catch (e) {} }); p.uit.disconnect(); }, Math.max(300, t * 7000)); }
 // Langzaam wegzakken als niemand meer tikt, en weer terugkomen.
 let slaapT = 0;
-function sluimer() { if (!nu || !nu.uit) return stop(); naar(nu.uit.gain, 0, 1.7); naar(nu.galm.gain, 0, 1.7); slaapT = setTimeout(() => stop(.05), 5500); }
-function wakker() { clearTimeout(slaapT); if (nu && nu.uit) { naar(nu.uit.gain, sterkte(nu), .3); naar(nu.galm.gain, 1, .3); } }
+function sluimer() { if (!nu || !nu.uit) return stop(); naar(nu.uit.gain, 0, 1.7); slaapT = setTimeout(() => stop(.05), 5500); }
+function wakker() { clearTimeout(slaapT); if (nu && nu.uit) naar(nu.uit.gain, sterkte(nu), .3); }
 function stop(t) { clearInterval(klok); klok = 0; if (nu) { const p = nu; nu = null; weg(p, t); } }
+// Haalt alles rustig op de achtergrond binnen, zodat de muziek ook zonder internet werkt.
+async function bewaar() { if (!('caches' in window) || (navigator.connection || {}).saveData || (await (await caches.open('schat-muziek-1')).keys()).length > 10) return; for (const n of [...Object.keys(STUK), 'gevonden', 'feest']) { try { await fetch(`muziek/${n}.mp3`); } catch (e) { return; } await new Promise(ok => setTimeout(ok, 400)); } }
 // Zachter terwijl er iemand praat, met extra ruimte rond de klinkers en medeklinkers.
 const zacht = aan => { if (zaal) { naar(zaal.praat.gain, aan ? .36 : 1, aan ? .06 : .35); naar(zaal.ruimte.gain, aan ? -5 : 0, .1); } };
 const zetStand = n => { stand = n; if (zaal) naar(zaal.hard.gain, HARD[n], .1); };
@@ -303,18 +176,22 @@ const duik = (s, v = .3) => { const p = zaal.duik.gain, n = ac.currentTime; p.ca
 const trap = (i, rij, g, d, v, na = 0) => rij.forEach((x, j) => fx(i, g1(x), na + j * g, d, v));
 const slaak = (x, na, d, v) => akkoord(x, blij() - 12, L.gr).forEach((m, k) => { fx('koper', m, na, d, v); fx('harp', m + 12, na + k * .02, 1.2, v); fx('harp', m + 24, na + .06 + k * .02, 1.2, v); });
 let toer = 0;
+// Een opgenomen stukje (harpglijder, strijkers, klokjes). Is het nog niet binnen, dan speelt het oude geluidje.
+// van: waar in de opname hij begint, stem: na zoveel seconden zachter omdat er dan iemand gaat praten
+const band = (n, van = 0, stem = 0) => { const b = klaarB[n]; if (!b) { haalKort(); return false; } const s = ac.createBufferSource(); const g = knopje(0, zaal.fx), t = ac.currentTime + .01; s.buffer = b; s.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.7, t + .03); if (stem) g.gain.setTargetAtTime(.6, t + stem, .25); s.onended = () => g.disconnect(); s.start(t, van); return true; };
+const klaarB = {}, haalKort = () => ['gevonden', 'feest'].forEach(n => { if (!(n in klaarB)) { klaarB[n] = null; haal(n).then(b => { klaarB[n] = b; }, () => { delete klaarB[n]; }); } });
 const EF = {
   knop() { const x = ['1', '5', '3', '6'][toer++ % 4]; fx('marimba', g1(x), 0, .25, .4); fx('knip', 0, 0, 0, .2); },
   goed() { trap('marimba', ['1', '3', '5'], .07, .4, .45); trap('klok', ['8', "3'"], .09, .8, .28, .2); fx('tamb', 0, .2, 0, .3); },
   fout() { fx('fagot', g1('4', -12), 0, .13, .5); fx('fagot', g1('2', -12), .17, .3, .5, g1('4', -12)); fx('conga', 0, 0, 0, .3); fx('congal', 0, .17, 0, .4); }, // een grappige 'o-oh', geen straf
   foto() { fx('knip', 0, 0, 0, .7); fx('snare', 0, .012, 0, .28); fx('knip', 0, .085, 0, .5); fx('hat', 0, .09, 0, .4); trap('klok', ['5', '8'], .08, .6, .26, .13); },
-  gevonden(e = .125) { duik(12 * e); MOTIEF.forEach(([x, t, d]) => { fx('koper', g1(x), t * e, d * e * .85, .42); fx('klok', g1(x, 12), t * e, d * e, .22); }); slaak('1', 0, .3, .16); slaak('4', 4 * e, .2, .16); trap('klok', ['8', "3'", "5'"], .06, 1.2, .3, 8 * e); slaak('1', 8 * e, .5, .26); fx('tamb', 0, 8 * e, 0, .4); fx('kick', 0, 0, 0, .5); fx('kick', 0, 8 * e, 0, .6); },
+  gevonden(e = .125) { if (e >= 1 || e === .125) { if (band('gevonden', 0, 1.3)) return duik(2.6, .22); e = .125; } duik(12 * e); MOTIEF.forEach(([x, t, d]) => { fx('koper', g1(x), t * e, d * e * .85, .42); fx('klok', g1(x, 12), t * e, d * e, .22); }); slaak('1', 0, .3, .16); slaak('4', 4 * e, .2, .16); trap('klok', ['8', "3'", "5'"], .06, 1.2, .3, 8 * e); slaak('1', 8 * e, .5, .26); fx('tamb', 0, 8 * e, 0, .4); fx('kick', 0, 0, 0, .5); fx('kick', 0, 8 * e, 0, .6); },
   sterren(n = 3) { for (let j = 0; j < n; j++) { const t = j * .2; fx('klok', g1(['5', '8', "3'"][j]), t, 1.2, .4); fx('glas', g1(['8', "3'", "5'"][j]), t + .05, .5, .2); fx('tri', 0, t, 0, .12); } },
   kaartstuk() { fx('borstel', 0, 0, 0, .5); fx('borstel', 0, .1, 0, .3); trap('harp', ['5,', '1', '2', '5'], .07, 1, .5, .1); },
   kist1() { fx('kick', 0, 0, 0, .8); fx('tom', 0, .05, 0, .6); fx('hout', 0, .12, 0, .7); fx('snare', 0, .05, 0, .3); fx('fagot', g1('5', -12), .02, .25, .5); },
   kist2() { fx('kick', 0, 0, 0, .8); fx('tom', 0, .05, 0, .7); for (let j = 0; j < 22; j++) { fx('roffel', 0, .15 + j * .048, 0, .1 + j * .03); if (j % 4 === 0) fx('pauk', 0, .15 + j * .048, .2, .15 + j * .025); } },
-  kist3() { EF.klaar(); fx('bekken', 0, 0, 0, .7); fx('pauk', 0, 0, 1, .8); trap('harp', ['1', '2', '3', '5', '6', '8', '9', "3'", "5'", "6'", "8'"], .035, 1.2, .34); },
-  klaar(e = .15) { duik(20 * e, .12); EF.gevonden(e); duik(20 * e, .12); trap('koper', ['5', '7'], 2 * e, e * 1.7, .4, 10 * e); trap('klok', ['5', '7'], 2 * e, e * 1.7, .24, 10 * e); slaak('5', 10 * e, .3, .2); slaak('1', 14 * e, .9, .3); fx('koper', g1('8'), 14 * e, .9, .42); trap('klok', ['8', "3'", "5'", "8'"], .07, 1.4, .3, 14 * e); fx('bekken', 0, 14 * e, 0, .5); fx('kick', 0, 14 * e, 0, .8); for (let j = 0; j < 8; j++) fx('roffel', 0, (10 + j / 2) * e, 0, .15 + j * .05); },
+  kist3() { if (band('feest', 2.75)) { fx('pauk', 0, 0, 1, .4); return duik(4.5, .1); } EF.klaar(); fx('bekken', 0, 0, 0, .7); fx('pauk', 0, 0, 1, .8); trap('harp', ['1', '2', '3', '5', '6', '8', '9', "3'", "5'", "6'", "8'"], .035, 1.2, .34); },
+  klaar(e = .15) { if (band('feest', 1.98, 2.3)) return duik(5.5, .1); duik(20 * e, .12); EF.gevonden(e); duik(20 * e, .12); trap('koper', ['5', '7'], 2 * e, e * 1.7, .4, 10 * e); trap('klok', ['5', '7'], 2 * e, e * 1.7, .24, 10 * e); slaak('5', 10 * e, .3, .2); slaak('1', 14 * e, .9, .3); fx('koper', g1('8'), 14 * e, .9, .42); trap('klok', ['8', "3'", "5'", "8'"], .07, 1.4, .3, 14 * e); fx('bekken', 0, 14 * e, 0, .5); fx('kick', 0, 14 * e, 0, .8); for (let j = 0; j < 8; j++) fx('roffel', 0, (10 + j / 2) * e, 0, .15 + j * .05); },
   stap() { fx(toer++ % 2 ? 'congal' : 'conga', 0, 0, 0, .8); fx('borstel', 0, 0, 0, .45); }, fladder() { for (let i = 0; i < 5; i++) fx('borstel', 0, i * .09, 0, .5 - i * .06); },
   kraa() { for (let i = 0; i < 2; i++) { const t = ac.currentTime + i * .24, o = ac.createOscillator(), g = ac.createGain(), l = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(330, t + .17); l.type = 'bandpass'; l.frequency.value = 1300; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.95, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .19); o.connect(l).connect(g).connect(zaal.fx); o.start(t); o.stop(t + .22); } }
 };
@@ -323,5 +200,5 @@ const toon = (rij, g = .13) => rij.forEach((f, i) => { const m = Math.round(69 +
 
 /* ---------- 5 voor de rest van de app ---------- */
 // speel(ctx, thema, spanning 0..1, 'vol' | 'rustig' | 'druk'), stop(), zacht(praat er iemand?), doe('goed'), toon([Hz], pauze), stand(0 uit, 1 zacht, 2 gewoon), uit(ctx) = hier de stem op aansluiten
-window.Muziek = { speel, stop, sluimer, wakker, zacht, doe: (n, x) => { if (zaal && EF[n]) EF[n](x); }, toon: (c, r, g) => { opstel(c); toon(r, g); }, stand: zetStand, uit: c => opstel(c).stem, voor, T, nu: () => nu && [nu.thema, nu.laag, nu.nr], _: { K, klank, maat, lied, graad, akkoord, opstel, potje, L, MIX } };
+window.Muziek = { bewaar, speel, stop, sluimer, wakker, zacht, doe: (n, x) => { if (zaal && EF[n]) EF[n](x); }, toon: (c, r, g) => { opstel(c); toon(r, g); }, stand: zetStand, uit: c => opstel(c).stem, nu: () => nu && [nu.stuk, nu.laag], _: { K, klank, opstel, pot, STUK, BIJ, staat: () => nu } };
 }
