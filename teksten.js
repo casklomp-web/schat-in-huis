@@ -42,7 +42,12 @@ window.TEKST = {
   "schommel": ["Strek je benen en buig ze dan weer.", "Zo ga je bij mij op en neer."],
   "boom": ["Vogels bouwen in mij hun huis.", "Als het waait, hoor je mijn geruis."],
   "fiets": ["Trappen moet je, maar een trap ben ik niet.", "Ik breng je naar oma, zoals je ziet."],
-  "bloempot": ["Geef mij wat water en heb geduld.", "Dan word ik met bladeren en bloemen gevuld."]
+  "bloempot": ["Geef mij wat water en heb geduld.", "Dan word ik met bladeren en bloemen gevuld."],
+  "glijbaan": ["Ik ben een lange, gladde tong.", "Wie op mij gaat zitten, eindigt met een sprong."],
+  "zandbak": ["Ik ben een strandje zonder zee.", "In je schoenen neem je wat van mij mee."],
+  "tuintafel": ["Vier poten heb ik, midden in het gras.", "In de zomer draag ik je limonadeglas."],
+  "trampoline": ["Boing, zeg ik, en hup, daar ga jij.", "Even de lucht in, en dan weer op mij."],
+  "vogelhuisje": ["Ik heb geen bel en ook geen mat.", "Mijn gasten vliegen binnen. Pas op voor de kat."]
  },
  "raadsels": {
   "koelkast": ["Mijn licht gaat aan als jij me opendoet.", "Ik houd de melk koud en de yoghurt goed."],
@@ -68,7 +73,12 @@ window.TEKST = {
   "schommel": ["Ik vlieg naar voren en weer terug.", "Houd je goed vast en zit met een rechte rug."],
   "boom": ["Ik heb een kruin, maar geen haar op mijn hoofd.", "In de herfst word ik van mijn blad beroofd."],
   "fiets": ["Twee wielen heb ik, en een bel van tring.", "Zonder jouw voeten ben ik een stilstaand ding."],
-  "bloempot": ["Ik ben geen pot waar soep in past.", "Ik houd de wortels van een plant goed vast."]
+  "bloempot": ["Ik ben geen pot waar soep in past.", "Ik houd de wortels van een plant goed vast."],
+  "glijbaan": ["Eerst klim je omhoog, tree voor tree.", "Dan roetsj je omlaag en je broek glijdt mee."],
+  "zandbak": ["Hier bak je een taart die niemand lust.", "Pak je schep en je emmer en graaf maar gerust."],
+  "tuintafel": ["Bij mij eet je buiten. De mus wil ook wat.", "En als het regent, word ik nat."],
+  "trampoline": ["Op mij kun je vliegen, een tel of twee.", "Je haren, je sokken, alles springt mee."],
+  "vogelhuisje": ["Mijn deur is een rondje, mijn huis is klein.", "Wie hier wil wonen, moet een mees of mus zijn."]
  },
  "begin": {
   "piraten": "De kapitein heeft zijn schat hier in huis verstopt. Daarna is hij vergeten waar. Zoek de plekken en maak er foto’s van, dan weet hij het weer.",

@@ -32,6 +32,7 @@ ${body}
 </body>
 </html>
 `);}
+const N=P.PLACES.length;
 const kamers=[['keuken','Raadsels voor de keuken'],['woonkamer','Raadsels voor de woonkamer'],['gang','Raadsels voor de gang'],['badkamer','Raadsels voor de badkamer, wc en was'],['boven','Raadsels voor de slaapkamer'],['buiten','Raadsels voor buiten']];
 pagina('index.html','Speurtocht-app voor een kinderfeestje thuis | Schat in Huis','Gratis app voor een speurtocht door je eigen huis. Kies een thema, maak foto’s van de verstopplekken en laat kinderen van 4 tot 10 jaar de schat zoeken.','Een speurtocht door je eigen huis, klaar in tien minuten','piraten',`
 <p class="intro">Je kiest een thema en loopt één rondje met je telefoon. Daarna kraken de kinderen raadsels, rennen ze door het huis en maken ze op elke plek een foto. Bij de laatste ligt de schat.</p>
@@ -43,8 +44,8 @@ pagina('index.html','Speurtocht-app voor een kinderfeestje thuis | Schat in Huis
 <h2>Op je telefoon zetten</h2>
 <p><strong>iPhone:</strong> open de app in Safari, tik op de deelknop en kies ‘Zet op beginscherm’.<br><strong>Android:</strong> open de app in Chrome, tik op de drie puntjes en kies ‘App installeren’ of ‘Toevoegen aan startscherm’.</p>
 <h2>Tips voor je speurtocht</h2>
-<ul class="kaarten">${[['raadsels.html','24 raadsels voor in huis','Rijmpjes voor de koelkast, de trap en 22 andere plekken.','#FFEDBD'],['opdrachten.html','84 opdrachten in 12 thema’s','Korte opdrachten voor onderweg, om over te nemen.','#EBDDF9'],['stappenplan.html','Stappenplan per leeftijd','Wat werkt bij 4 en 5, 6 en 7 en 8 tot 10 jaar.','#D9E8FF'],['regen.html','Kinderfeestje bij regen','Een binnenprogramma van tweeënhalf uur, met tijden.','#CDF2F0']].map(k=>`<li><a href="${k[0]}" style="--z:${k[3]}"><b>${k[1]}</b>${k[2]}</a></li>`).join('')}</ul>`,'app');
-pagina('raadsels.html','24 raadsels voor een speurtocht in huis | Schat in Huis','Raadsels op rijm voor 24 verstopplekken in huis en tuin, met het antwoord en een tip waar je het kaartje verstopt. Gratis om over te nemen.','24 raadsels voor een speurtocht in huis','ridders',`
+<ul class="kaarten">${[['raadsels.html',`${N} raadsels voor in huis en tuin`,`Rijmpjes voor de koelkast, de trap en ${N-2} andere plekken.`,'#FFEDBD'],['opdrachten.html','84 opdrachten in 12 thema’s','Korte opdrachten voor onderweg, om over te nemen.','#EBDDF9'],['stappenplan.html','Stappenplan per leeftijd','Wat werkt bij 4 en 5, 6 en 7 en 8 tot 10 jaar.','#D9E8FF'],['regen.html','Kinderfeestje bij regen','Een binnenprogramma van tweeënhalf uur, met tijden.','#CDF2F0']].map(k=>`<li><a href="${k[0]}" style="--z:${k[3]}"><b>${k[1]}</b>${k[2]}</a></li>`).join('')}</ul>`,'app');
+pagina('raadsels.html',`${N} raadsels voor een speurtocht in huis | Schat in Huis`,`Raadsels op rijm voor ${N} verstopplekken in huis en tuin, met het antwoord en een tip waar je het kaartje verstopt. Gratis om over te nemen.`,`${N} raadsels voor een speurtocht in huis`,'ridders',`
 <p class="intro">Elk raadsel leidt naar één plek in of om het huis. Schrijf ze over op kaartjes, of laat de app het werk doen.</p>
 <p>Let op de volgorde: het kaartje dat bij de koelkast ligt, gaat over de <em>volgende</em> plek. Met zes raadsels ben je bij kinderen van 6 en 7 jaar ongeveer twintig minuten bezig.</p>
 ${kamers.map(k=>`<h2>${k[1]}</h2><ul class="raadsels">${P.PLACES.filter(p=>p.room===k[0]).map(p=>`<li>${P.placeIcon(p.id)}<div><p>${T.raadsels[p.id].join('<br>')}</p><small><strong>${p.label}.</strong> ${p.hide.replace('de kaart','het kaartje')}</small></div></li>`).join('')}</ul>`).join('\n')}
@@ -62,7 +63,7 @@ pagina('stappenplan.html','Speurtocht maken voor een kinderfeestje: stappenplan 
 <h3>1. Kies eerst de schatplek</h3><p>Begin achteraan. De schat ligt op een plek waar alle kinderen tegelijk bij kunnen, dus niet achter de wc. De schuur of het grote bed werkt goed.</p>
 <h3>2. Loop een rondje en schrijf plekken op</h3><p>Noteer wat een kind bij naam kent: koelkast, kapstok, wasmachine, brievenbus. Laat plekken weg die heet, breekbaar of privé zijn.</p>
 <h3>3. Zet ze in een handige volgorde</h3><p>Laat de route kriskras door het huis gaan, want heen en weer rennen is de helft van de lol. Zet twee plekken nooit in elkaars zicht. Stuur een groep van acht ook niet vijf keer de trap op.</p>
-<h3>4. Schrijf bij elke plek een aanwijzing</h3><p>Hier gaat het vaak mis: het kaartje dat in de koelkast ligt, gaat niet over de koelkast maar over de volgende plek. Er staan <a href="raadsels.html">24 raadsels</a> klaar om over te nemen.</p>
+<h3>4. Schrijf bij elke plek een aanwijzing</h3><p>Hier gaat het vaak mis: het kaartje dat in de koelkast ligt, gaat niet over de koelkast maar over de volgende plek. Er staan <a href="raadsels.html">${N} raadsels</a> klaar om over te nemen.</p>
 <h3>5. Voeg een paar opdrachten toe</h3><p>Sluipen naar de volgende kamer, of met zijn allen op één been. Kies er een paar uit de <a href="opdrachten.html">opdrachten per thema</a>.</p>
 <h3>6. Vul de schat</h3><p>Een doos met voor ieder kind hetzelfde voorkomt gedoe. De uitdeelzakjes die je toch al wilde meegeven zijn een prima schat.</p>
 <h3>7. Loop hem één keer zelf</h3><p>Je merkt zo of er iets ontbreekt. Dit kost vijf minuten en is de beste vijf minuten van de voorbereiding.</p>

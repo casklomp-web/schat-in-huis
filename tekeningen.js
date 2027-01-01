@@ -49,7 +49,12 @@
     { id: 'schommel', label: 'Schommel', room: 'buiten', art: 'de', w: 'SCHOMMEL', hide: 'Met plakband onder het zitje. Bij regen in een boterhamzakje.' },
     { id: 'boom', label: 'Boom', room: 'buiten', art: 'de', w: 'BOOM', hide: 'Met een touwtje om de stam, op kinderhoogte. Niet in de takken, dan gaan ze klimmen.' },
     { id: 'fiets', label: 'Fiets', room: 'buiten', art: 'de', w: 'FIETS', hide: 'Onder de snelbinders of in het mandje. Zet de fiets stevig neer.' },
-    { id: 'bloempot', label: 'Bloempot', room: 'buiten', art: 'de', w: 'BLOEMPOT', hide: 'Onder de pot, met een hoekje dat eruit steekt.' }
+    { id: 'bloempot', label: 'Bloempot', room: 'buiten', art: 'de', w: 'BLOEMPOT', hide: 'Onder de pot, met een hoekje dat eruit steekt.' },
+    { id: 'glijbaan', label: 'Glijbaan', room: 'buiten', art: 'de', w: 'GLIJBAAN', hide: 'Onderaan, aan de zijkant. Niet op de glijbaan zelf en niet bovenaan.' },
+    { id: 'zandbak', label: 'Zandbak', room: 'buiten', art: 'de', w: 'ZANDBAK', hide: 'Half onder het zand, in een dicht zakje. Laat een hoekje zien.' },
+    { id: 'tuintafel', label: 'Tuintafel', room: 'buiten', art: 'de', w: 'TUINTAFEL', hide: 'Met plakband onder het tafelblad, bij een hoek.' },
+    { id: 'trampoline', label: 'Trampoline', room: 'buiten', art: 'de', w: 'TRAMPOLINE', hide: 'Met plakband aan een poot, aan de buitenkant. Niet eronder: daar kruipt niemand als er iemand springt.' },
+    { id: 'vogelhuisje', label: 'Vogelhuisje', room: 'buiten', art: 'het', w: 'VOGELHUISJE', hide: 'Onder het huisje, op kinderhoogte. Niet erin, en niet in het voorjaar als er vogels wonen.' }
   ];
 
   /* ---------- tekeningen ---------- */
@@ -82,6 +87,11 @@
     boom: p('M42 94L45 58H55L58 94Z', N) + p('M50 68L62 58', null, 3) + p('M28 62Q10 62 12 46Q4 32 20 26Q24 8 44 10Q60 0 72 14Q90 16 88 34Q98 48 82 58Q74 68 60 62Q44 70 28 62Z', G) + c(32, 40, 5, R, 3) + c(54, 26, 5, R, 3) + c(68, 46, 5, R, 3) + c(46, 50, 5, R, 3),
     fiets: c(23, 66, 19, W) + c(77, 66, 19, W) + c(23, 66, 3, K, 2) + c(77, 66, 3, K, 2) + p('M23 66L38 36H68L50 66Z', null, 5) + p('M38 36L50 66M77 66L64 24H76', null, 5) + p('M36 36L33 26', null, 4) + p('M24 24H42', null, 7) + c(50, 66, 6, Y, 3) + p('M50 66L56 78H62', null, 3) + c(78, 21, 4, R, 3),
     bloempot: p('M50 60V34', null, 5) + p('M50 54Q32 54 30 40Q46 38 50 54Z', G, 3) + p('M50 50Q68 50 70 36Q54 34 50 50Z', G, 3) + c(50, 10, 7, R, 3) + c(38, 19, 7, R, 3) + c(62, 19, 7, R, 3) + c(43, 32, 7, R, 3) + c(57, 32, 7, R, 3) + c(50, 21, 7, Y, 3) + r(22, 58, 56, 12, N, 2) + p('M27 70H73L67 95H33Z', N),
+    glijbaan: p('M14 92V26M36 92V26', null, 5) + p('M14 44H36M14 58H36M14 72H36', null, 4) + p('M36 28Q52 30 60 52Q68 76 96 78V91Q62 91 48 62Q42 46 36 44Z', R) + p('M44 36Q54 40 60 56Q69 78 92 82', null, 2.5) + p('M12 28V10H38V28', null, 4) + p('M8 28H42', null, 6),
+    zandbak: p('M10 62Q22 40 38 54Q50 34 64 52Q80 42 90 62Z', Y) + p('M26 54V58M50 50V55M72 54V58', null, 3) + p('M56 22H84L79 50H61Z', R) + p('M56 22Q70 4 84 22', null, 3) + p('M58 30H82', null, 3) + p('M28 8V34', null, 5) + p('M20 8H36', null, 5) + p('M20 32H36V42Q28 52 20 42Z', B) + p('M4 62H96V80H4Z', N) + p('M12 80V92M88 80V92', null, 6) + p('M4 71H96', null, 3),
+    tuintafel: p('M50 20V58', null, 5) + p('M10 32Q16 6 50 6T90 32Q80 26 70 32Q60 26 50 32Q40 26 30 32Q20 26 10 32Z', R) + p('M30 32Q34 12 50 6Q66 12 70 32', null, 3) + p('M32 64L20 94M68 64L80 94', null, 5) + r(14, 56, 72, 9, N, 2) + p('M2 78H30M70 78H98', null, 7) + p('M24 44H36L34 56H26Z', Y, 3) + p('M31 44L36 36', null, 2.5),
+    trampoline: p('M12 64V94M88 64V94M34 72V96M66 72V96', null, 5) + '<ellipse cx="50" cy="62" rx="46" ry="16" fill="' + B + '"/><ellipse cx="50" cy="62" rx="32" ry="9" fill="' + K + '"/>' + c(50, 12, 8, Y, 3) + p('M50 21V33M50 25L34 15M50 25L66 15M50 33L39 42M50 33L61 42', null, 5) + p('M22 46V34M17 39L22 33L27 39M78 46V34M73 39L78 33L83 39', null, 3),
+    vogelhuisje: p('M45 72H55V96H45Z', N) + p('M22 40V74H78V40L50 18Z', Y) + p('M12 44L50 10L88 44L81 51L50 23L19 51Z', R) + c(50, 48, 10, K, 2) + p('M50 64V67', null, 7) + p('M66 24Q67 10 80 9Q89 9 91 17L98 20L90 24Q88 36 76 36L62 42Z', B, 3) + c(82, 17, 1, K, 2),
     prullenbak: p('M22 32H78L71 94H29Z', S) + p('M39 44L41 82M50 44V82M61 44L59 82', null, 3) + p('M14 30L82 14L85 23L17 39Z', S) + p('M40 23L38 14L54 10L56 19', null, 4) + p('M66 42Q80 40 86 52Q94 60 90 74Q86 68 82 66Q84 76 78 82Q76 68 70 62Q68 54 64 54Z', Y, 3)
   };
 
@@ -203,11 +213,14 @@
 
   /* ---------- eerste raadsel per leeftijd ---------- */
   // plekken die te veel op elkaar lijken staan nooit samen als keuze op een kaart
-  var CLASH = [['voordeur', 'brievenbus'], ['vaatwasser', 'wasmachine'], ['oven', 'wasmachine'], ['eettafel', 'bureau'], ['boom', 'bloempot'], ['bank', 'bed'], ['kapstok', 'schoenenkast'], ['douche', 'wc'], ['boekenkast', 'schoenenkast'], ['voordeur', 'schuur'], ['voordeur', 'wc'], ['koelkast', 'vaatwasser'], ['boekenkast', 'speelgoedkist'], ['boekenkast', 'bureau']];
+  var CLASH = [['voordeur', 'brievenbus'], ['vaatwasser', 'wasmachine'], ['oven', 'wasmachine'], ['eettafel', 'bureau'], ['boom', 'bloempot'], ['bank', 'bed'], ['kapstok', 'schoenenkast'], ['douche', 'wc'], ['boekenkast', 'schoenenkast'], ['voordeur', 'schuur'], ['voordeur', 'wc'], ['koelkast', 'vaatwasser'], ['boekenkast', 'speelgoedkist'], ['boekenkast', 'bureau'], ['tuintafel', 'eettafel'], ['tuintafel', 'bureau'], ['vogelhuisje', 'brievenbus'], ['vogelhuisje', 'schuur'], ['vogelhuisje', 'boom'], ['schommel', 'glijbaan'], ['trampoline', 'tuintafel']];
   function clash(a, b) { return CLASH.some(function (q) { return (q[0] === a && q[1] === b) || (q[0] === b && q[1] === a); }); }
   // foute keuzes: nooit een plek die in deze route zit
   function decoys(o, id, k, rng) {
-    return rng.shuffle(PLACES.map(function (q) { return q.id; }).filter(function (x) { return o.places.indexOf(x) < 0 && !clash(x, id); })).slice(0, k);
+    // In huis kiezen we eerst plekken in huis, in de tuin eerst plekken in de tuin: anders is het antwoord te makkelijk.
+    var l = rng.shuffle(PLACES.map(function (q) { return q.id; }).filter(function (x) { return o.places.indexOf(x) < 0 && !clash(x, id); }));
+    var tuin = function (x) { return (place(x) || {}).room === 'buiten'; }, zelfde = function (x) { return tuin(x) === tuin(id); };
+    return l.filter(zelfde).concat(l.filter(function (x) { return !zelfde(x); })).slice(0, k);
   }
   function tweeling(o, id, rng) {
     var d = decoys(o, id, 7, rng), cells = rng.shuffle(d.concat(d, [id]));

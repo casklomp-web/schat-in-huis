@@ -621,3 +621,6 @@ html.geluiduit :is(.kt,.leeskaart) .rond{--s:40px;background:var(--vlak);color:v
 
 /* een leeftijd per kind */
 .perkind{display:grid;gap:6px;margin-top:10px}.perkind b{font-size:var(--m2)}
+
+/* snelle start: binnen of in de tuin */
+.drieknop.waar{margin-bottom:10px}
