@@ -208,7 +208,7 @@ a.link{color:inherit;display:flex;align-items:center}.tips{justify-content:cente
 .pop.ren{animation:hobbel .2s ease-in-out infinite alternate}.pop.ren.b{animation-delay:.1s}.pop.ren .been{animation-duration:.2s!important}.pop.ren .arm.l{animation:been .2s infinite alternate-reverse}.pop.ren .arm.r{animation:been .2s infinite alternate}
 .staart{animation:zwiep .5s ease-in-out infinite alternate}
 /* de film */
-.inzoom{transform-origin:195px 300px;animation:inzoom 5.2s ease-out both}@keyframes inzoom{0%{transform:scale(.72)}42%{transform:scale(1)}44%{transform:translateY(7px)}47%{transform:translateY(-5px)}50%,100%{transform:scale(1.02)}}
+.inzoom{transform-origin:195px 300px;animation:inzoom 5s ease-out both}@keyframes inzoom{0%{transform:scale(.72)}42%{transform:scale(1)}44%{transform:translateY(7px)}47%{transform:translateY(-5px)}50%,100%{transform:scale(1.02)}}
 .plof{animation:plof 2.2s cubic-bezier(.6,0,.9,.4) both}@keyframes plof{0%,25%{transform:translateY(-420px) rotate(-8deg)}100%{transform:translateY(60px);opacity:1}}
 .wipop{animation:wipop .6s 2.7s cubic-bezier(.3,1.7,.5,1) both}.wipop.b{animation-delay:3.1s}@keyframes wipop{from{transform:translateY(60px) scale(.1)}}
 .valin{animation:valin .45s cubic-bezier(.3,1.7,.5,1) both}@keyframes valin{from{transform:scale(0) rotate(-20deg)}}
@@ -610,3 +610,6 @@ html.geluiduit :is(.kt,.leeskaart) .rond{--s:40px;background:var(--vlak);color:v
 .tochtjes{container-type:inline-size}.tochtje:only-child{flex:1 1 0;min-width:0}@container (max-width:250px){.tochtje:only-child small{display:none}}
 /* een melding op een gekantelde telefoon staat links onder in beeld en niet over de kaart */
 @media(min-width:560px) and (max-height:559px) and (min-aspect-ratio:1/1){#toast{left:calc(env(safe-area-inset-left,0px) + 12px)!important;right:57vw!important;top:auto!important;bottom:calc(var(--b) + 84px)!important}}
+
+/* de muziekknop: drie balkjes is gewoon, één is zacht, een streep is uit */
+.nootknop{position:relative}.nootknop svg{transform:translateX(-4px)}.nootknop::before{content:"";position:absolute;right:8px;bottom:15px;width:13px;height:14px;--a:var(--inkt);--b:var(--inkt);background:linear-gradient(var(--inkt),var(--inkt)) 0 100%/3px 5px,linear-gradient(var(--a),var(--a)) 5px 100%/3px 9px,linear-gradient(var(--b),var(--b)) 10px 100%/3px 14px;background-repeat:no-repeat}.nootknop.s1::before{--a:#CFC4BD;--b:#CFC4BD}.nootknop.s0::before{display:none}.nootknop.s0 svg{transform:none;opacity:.5}.nootknop.s0::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#C02A17;transform:rotate(-45deg);box-shadow:0 0 0 2px #fff}
