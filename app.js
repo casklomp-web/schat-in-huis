@@ -38,7 +38,7 @@ const icoon = id => eigen(id) ? D.svg('0 0 100 100', EIGEN, '', 4) : P.placeIcon
 const SLEUTEL = 'schatinhuis.app.1';
 let st = { tochten: [], maak: null, spel: null, geluid: true, waar: 'begin', stap: 0, id: null };
 // Vult aan wat in een oude of beschadigde speurtocht ontbreekt. Is er niets van te maken, dan valt hij weg en bewaart leesOpslag het origineel.
-const heel = t => t && typeof t === 'object' && typeof t.id === 'string' && Array.isArray(t.plekken) && t.plekken.length && t.plekken.every(p => typeof p === 'string' && p) ? Object.assign(t, { naam: String(t.naam || 'Zonder naam'), kids: Array.isArray(t.kids) ? t.kids.filter(k => typeof k === 'string' && k) : [], lft: /^(4-5|6-7|8-10)$/.test(t.lft) ? t.lft : '6-7', thema: TH.some(x => x.id === t.thema) ? t.thema : TH[0].id, zaad: +t.zaad || 1 }) : null;
+const heel = t => t && typeof t === 'object' && typeof t.id === 'string' && Array.isArray(t.plekken) && t.plekken.length && t.plekken.every(p => typeof p === 'string' && p) ? Object.assign(t, { naam: String(t.naam || 'Zonder naam'), kids: Array.isArray(t.kids) ? t.kids.filter(k => typeof k === 'string' && k) : [], lft: /^(4-5|6-7|8-10)$/.test(t.lft) ? t.lft : '6-7', lfts: Array.isArray(t.lfts) && Array.isArray(t.kids) && t.lfts.length === t.kids.length + 1 && t.lfts.every(x => /^(4-5|6-7|8-10)$/.test(x)) ? t.lfts : null, thema: TH.some(x => x.id === t.thema) ? t.thema : TH[0].id, zaad: +t.zaad || 1 }) : null;
 (function leesOpslag() {
   let ruw = null, stuk = false;
   try { ruw = localStorage.getItem(SLEUTEL); const o = JSON.parse(ruw); if (o && Array.isArray(o.tochten)) st = Object.assign(st, o); else stuk = !!ruw; } catch (e) { stuk = !!ruw; }
@@ -97,6 +97,7 @@ const compleet = t => t === VB || t.plekken.every(p => foto.has(refK(t, p)));
 // Weggooien zet alleen een tijdstip (weg) op de speurtocht of het album. Een week lang kan alles terug, ook na verversen. Daarna wist ruimOp de foto's echt.
 const HIER = Math.min(screen.width, screen.height) > 600 ? 'dit apparaat' : 'deze telefoon';
 const WEEK = 7 * 864e5, aantal = (n, een, meer) => `${n} ${n === 1 ? een : meer}`, opsom = l => l.filter(x => x && x[0] !== '0').join(', ').replace(/, ([^,]*)$/, ' en $1');
+const jongste = m => { if (!m.kids.length) m.lfts = null; if (m.lfts) m.lft = ['4-5', '6-7', '8-10'].find(x => m.lfts.includes(x)) || m.lft; };
 const klad = () => st.maak && !st.maak.id && (st.maak.naam || st.maak.plekken.length) ? st.maak : null; // half ingevuld bij Zelf maken
 // Een half ingevulde speurtocht gaat opzij als je iets anders gaat maken of wijzigen. Zo raakt hij nooit stil kwijt, ook niet uit de prullenbak.
 const opzij = () => st.kladden || [], kladden = () => (klad() ? [klad()] : []).concat(opzij());
@@ -331,9 +332,12 @@ const leesknop = (a, c = '') => kanPraten ? `<button class="lees ${c}" data-a="$
 const figuur = (t, stand = '', groot = 0) => `<button class="figuur ${stand} ${groot ? 'groot' : ''} ${groot === 'groot kind' ? 'kind' : ''}" data-a="hoi" aria-label="${T.figuur[t.thema][0]}">${figuurSvg(t.thema)}</button>`;
 const KLEUR = ['#C02A17', '#1F4E9C', '#2C6E2F', '#8A3FA8', '#A34A00', '#0B6480', '#A32C78', '#4A2BB0'];
 // Elke plek heeft drie rollen: 0 raadsel, 1 foto, 2 voordoen. Vanaf vijf kinderen schuift de beurt drie op, zodat ook het zevende kind iets doet.
-const wie = (t, i, rol = 0) => { const l = [t.naam].concat(t.kids), n = l.length, j = ((n > 4 ? i * 3 + (n % 3 ? 0 : Math.floor(i * 3 / n)) : i) + rol) % n; return { n: l[j], c: KLEUR[j % 8] }; };
+const beurtVan = (t, i, rol) => { const n = t.kids.length + 1; return ((n > 4 ? i * 3 + (n % 3 ? 0 : Math.floor(i * 3 / n)) : i) + rol) % n; };
+const wie = (t, i, rol = 0) => { const j = beurtVan(t, i, rol); return { n: [t.naam].concat(t.kids)[j], c: KLEUR[j % 8] }; };
 const chip = (w, tekst, pic) => `<span class="beurt"><i style="background:${w.c}">${esc([...w.n][0].toUpperCase())}</i><span><b>${esc(w.n)}</b> ${pic ? `<span class="vh">${tekst}</span>` : tekst}</span>${pic || ''}</span>`;
-const kleuter = t => t.lft === '4-5';
+// Zijn de kinderen niet even oud, dan staat er per kind een leeftijd in lfts (op volgorde van de namen). Wie het raadsel doet, bepaalt het niveau. lft is altijd de jongste.
+const niv = (t, i) => { const l = t.lfts, n = t.kids.length + 1; return i == null || !l || l.length !== n || n < 2 ? t.lft : l[beurtVan(t, i, 0)]; };
+const kleuter = (t, i) => niv(t, i) === '4-5';
 const SMILEY = ['Niet leuk', 'Gewoon', 'Heel leuk'];
 const smiley = i => `<svg viewBox="0 0 60 60" fill="none" stroke="#231815" stroke-width="4" stroke-linecap="round" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="${['#A9D3F5', '#FFE08A', '#FFC629'][i]}"/><path d="M21 23V26M39 23V26" stroke-width="5"/><path d="${['M19 42Q30 32 41 42', 'M20 39H40', 'M17 35Q30 52 43 35'][i]}"/></svg>`;
 const rijSter = (n, m = 3) => `<div class="sterren" role="img" aria-label="${n} van ${m} sterren">${Array.from({ length: m }, (_, i) => `<span class="plop">${ster(i < n)}</span>`).join('')}</div>`;
@@ -343,7 +347,7 @@ const som = g => g.sterren.reduce((a, b) => a + (b || 0), g.bonus || 0); // met 
 
 // Loopt deze speurtocht al? Dan is verder spelen de grote knop.
 // Kan een lopend spel door na Wijzigen? Ja, als de leeftijd en alles wat al gespeeld is hetzelfde blijven.
-const spelPast = (o, n) => { const g = st.spel; return o.lft === n.lft && (o.plekken.join() === n.plekken.join() || n.plekken.length > g.i + 1 && o.plekken.length > g.i + 1 && o.plekken.slice(0, g.i + 1).join() === n.plekken.slice(0, g.i + 1).join()); };
+const spelPast = (o, n) => { const g = st.spel; return o.lft === n.lft && String(o.lfts || '') === String(n.lfts || '') && (o.plekken.join() === n.plekken.join() || n.plekken.length > g.i + 1 && o.plekken.length > g.i + 1 && o.plekken.slice(0, g.i + 1).join() === n.plekken.slice(0, g.i + 1).join()); };
 const bezigMet = t => { const g = st.spel; return !!g && !g.eind && g.id !== 'voorbeeld' && (!t || g.id === t.id) && !!tocht(g.id) && (g.i > 0 || g.sterren.length > 0); };
 const startknop = t => bezigMet(t) ? knop('hervat', I.speel + 'Verder spelen') + knop('naargeef', 'Opnieuw beginnen', 'wit') : knop('naargeef', 'Start de speurtocht');
 const speelTop = (t, g) => `<button class="pad" data-a="kaartkijk" aria-label="Bekijk de schatkaart. Raadsel ${g.i + 1} van ${t.plekken.length}">${I.kaart}${t.plekken.map((x, j) => `<i class="${j < g.i ? 'ja' : j === g.i ? 'nu' : ''}"></i>`).join('')}</button><div class="punt" aria-label="${som(g)} sterren">${ster()}${som(g)}</div><button class="rond" data-a="pauze" aria-label="Pauze of stoppen">${I.pauze}</button>`;
@@ -376,7 +380,7 @@ const S = {
     const m = st.vlug, h = thema(m.thema), om = m.om;
     return scherm('34%', h.wereld(0), terugknop('snelterug') + `<button class="menuknop" data-a="anders">Ander thema</button>` + figuur(m, 'zwaai', 1), `<h1>${om ? 'Nu verstop jij de schat!' : 'Speuren met ' + T.figuur[m.thema][0]}</h1>${om ? '<p class="zeg">Maak vier foto’s en leg iets leuks bij de laatste plek.</p>' : ''}
       <div>${om ? `<span class="label" id="wz">Wie moet er zoeken?</span><div class="zoekers" role="group" aria-labelledby="wz">${ZOEKERS.map(z => `<button data-a="zoeker" data-id="${z[0]}" aria-pressed="${z[0] ? !m.anders && m.naam === z[0] : !!m.anders}"><svg viewBox="-34 -106 68 74" fill="none" stroke="#231815" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${z[1] ? Film.pop(z[1]) : '<path d="M-10 -84Q-8 -98 4 -97Q16 -94 11 -82Q8 -76 0 -72V-64M0 -52V-51" stroke-width="9"/>'}</svg>${z[0] || 'Iemand anders'}</button>`).join('')}</div>` : ''}<label for="vnaam" class="${om ? 'vh' : ''}">${om ? 'Naam van wie er zoekt' : 'Voor wie is het?'}</label><input ${om && !m.anders ? 'hidden' : ''} type="text" id="vnaam" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="${om ? 'Papa, mama of oma' : 'Voornaam'}" value="${esc(m.naam)}"></div>
-      <div><span class="label">${om ? 'Hoe moeilijk?' : 'Hoe oud?'}</span><div class="drieknop">${(om ? [['4-5', 'Makkelijk'], ['6-7', 'Gewoon'], ['8-10', 'Moeilijk']] : [['4-5', '4 en 5'], ['6-7', '6 en 7'], ['8-10', '8 tot 10']]).map(a => `<button data-a="vlft" data-id="${a[0]}" aria-pressed="${m.lft === a[0]}">${a[1]}</button>`).join('')}</div>${om ? '' : m.kids.length ? `<p class="stil meezoek">${esc(D.list(m.kids))} ${m.kids.length > 1 ? 'zoeken' : 'zoekt'} ook mee.</p>` : '<button class="link meerlink" data-a="meer">Meer kinderen of zelf kiezen</button>'}</div>
+      <div><span class="label">${om ? 'Hoe moeilijk?' : 'Hoe oud?'}</span>${m.lfts ? `<p class="stil eigenlft">Ieder kind houdt de eigen leeftijd: ${[m.naam.trim() || 'het eerste kind'].concat(m.kids).map((k, i) => esc(k) + ' ' + ({ '4-5': '4 en 5', '6-7': '6 en 7', '8-10': '8 tot 10' })[m.lfts[i]]).join(', ')}.</p>` : `<div class="drieknop">${(om ? [['4-5', 'Makkelijk'], ['6-7', 'Gewoon'], ['8-10', 'Moeilijk']] : [['4-5', '4 en 5'], ['6-7', '6 en 7'], ['8-10', '8 tot 10']]).map(a => `<button data-a="vlft" data-id="${a[0]}" aria-pressed="${m.lft === a[0]}">${a[1]}</button>`).join('')}</div>`}${om || m.lfts ? '' : m.kids.length ? `<p class="stil meezoek">${esc(D.list(m.kids))} ${m.kids.length > 1 ? 'zoeken' : 'zoekt'} ook mee.</p>` : '<button class="link meerlink" data-a="meer">Meer kinderen of zelf kiezen</button>'}</div>
       <div><span class="label routekop">De route<button class="link" data-a="routeanders">Andere plekken</button></span><div class="route">${m.plekken.map((p, i) => `<span ${i === 3 ? 'class="eind"' : ''}>${icoon(p)}<small>${i === 3 ? 'Schat bij ' + lab(de(p)) : lab(naam(p))}</small>${i === 3 ? `<i class="tik schatje">${I.kist}</i>` : ''}</span>`).join('')}</div></div>`, (fout ? `<p class="fout schud" role="alert">${fout}</p>` : '') + knop('snelklaar', I.camera + 'Foto’s maken'));
   },
   maak() {
@@ -388,7 +392,7 @@ const S = {
       <div><label for="naam">Voor wie is het?</label><input type="text" id="naam" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Voornaam" value="${esc(m.naam)}"></div>
       <div><label for="kid">Wie zoeken er mee?</label><form class="rij" data-f="kid"><input type="text" id="kid" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="send" placeholder="Voornaam (mag leeg)"><button class="knop wit">Erbij</button></form>
       <div class="chips">${m.kids.map((k, i) => `<button data-a="kidweg" data-i="${i}" aria-label="${esc(k)} weghalen">${esc(k)} ×</button>`).join('')}</div></div>
-      <div><span class="label">Hoe oud zijn ze?</span><div class="keus">${[['4-5', '4 en 5 jaar', 'Plaatjes, en de stem leest voor'], ['6-7', '6 en 7 jaar', 'Rijmpjes, puzzels en geheimschrift'], ['8-10', '8 tot en met 10 jaar', 'Lastige puzzels en een kluiscode']].map(a => `<button data-a="lft" data-id="${a[0]}" aria-pressed="${m.lft === a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('')}</div></div>`, f + knop('maakverder', 'Verder'));
+      <div><span class="label">Hoe oud zijn ze?</span>${m.kids.length ? schuif('nietgelijk', 'Niet even oud', !!m.lfts) : ''}${m.kids.length && m.lfts ? `<p class="stil">Ieder kind krijgt raadsels die bij de leeftijd passen.</p>${[m.naam.trim() || 'Het eerste kind'].concat(m.kids).map((k, i) => `<div class="perkind" role="group" aria-label="${esc(k)}"><b>${esc(k)}</b><div class="drieknop">${[['4-5', '4 en 5'], ['6-7', '6 en 7'], ['8-10', '8 tot 10']].map(a => `<button data-a="lftk" data-i="${i}" data-id="${a[0]}" aria-pressed="${m.lfts[i] === a[0]}">${a[1]}</button>`).join('')}</div></div>`).join('')}` : `<div class="keus">${[['4-5', '4 en 5 jaar', 'Plaatjes, en de stem leest voor'], ['6-7', '6 en 7 jaar', 'Rijmpjes, puzzels en geheimschrift'], ['8-10', '8 tot en met 10 jaar', 'Lastige puzzels en een kluiscode']].map(a => `<button data-a="lft" data-id="${a[0]}" aria-pressed="${m.lft === a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('')}</div>`}</div>`, f + knop('maakverder', 'Verder'));
     const R = [['keuken', 'Keuken'], ['woonkamer', 'Woonkamer'], ['gang', 'Gang'], ['badkamer', 'Badkamer en was'], ['boven', 'Slaapkamer'], ['buiten', 'Buiten']];
     const tegel = (id, l) => { const i = m.plekken.indexOf(id); return `<button class="tegel" data-a="plek" data-id="${esc(id)}" aria-pressed="${i >= 0}">${icoon(id)}<span>${l}</span>${i >= 0 ? i === n - 1 && n > 2 ? `<span class="tik schatje" aria-label="hier ligt de schat">${I.kist}</span>` : `<span class="tik" aria-label="nummer ${i + 1}">${i + 1}</span>` : ''}</button>`; };
     return scherm('19%', h.wereld(0), top + fig, `<h1>Kies de plekken</h1><p class="zeg">Tik er 3 tot 8 aan, op volgorde. Bij de laatste ligt de schat.${m.kids.length > 3 ? ` Met ${m.kids.length + 1} kinderen is vijf plekken fijn: dan komt iedereen aan de beurt.` : ''}</p>
@@ -416,7 +420,7 @@ const S = {
     return scherm('44%', thema(t.thema).wereld(0), terugknop('naartocht') + figuur(t, 'zwaai', 1), `<h1>${esc(t.naam)}, ben je er klaar voor?</h1>${kleuter(t) && st.geluid && kanPraten && isEr(t.thema + '-begin') ? '' : `<p class="leeskaart gewoon">${isEr(t.thema + '-begin') && !NIEUW_KLAAR ? T.begin[t.thema] : T.figuur[t.thema][1]}</p>`}${isEr(t.thema + '-begin') ? leesknop('leesbegin', kleuter(t) ? 'reus' : '') : ''}${t === VB ? '<p class="stil">In dit voorbeeld is elke foto goed.</p>' : ''}`, knop('start', 'We gaan zoeken'), 'mdn');
   },
   spel() {
-    const g = st.spel, t = tocht(g.id), i = g.i, n = t.plekken.length, id = t.plekken[i], h = thema(t.thema), laatst = i === n - 1, kl = kleuter(t), samen = t.kids.length > 0;
+    const g = st.spel, t = tocht(g.id), i = g.i, n = t.plekken.length, id = t.plekken[i], h = thema(t.thema), laatst = i === n - 1, kl = kleuter(t, i), samen = t.kids.length > 0;
     const stand = { kijkt: 'denkt', mis: 'denkt', naast: 'denkt', goed: 'blij' }[g.fase] || (g.op ? 'blij' : ''), kc = 'mdn' + (kl && st.geluid ? ' kl' : '');
     const top = speelTop(t, g) + figuur(t, stand, kl ? 'groot kind' : 0), hg = `calc(var(--t) + ${kl ? 216 : 168}px)`, w = h.wereld(0);
     const kf = foto.get(kidK(t, i)), pol = x => `<div class="polaroid scheef ${richting && x ? '' : 'plop'}"><div ${kf ? `style="${bg(kf.url)}"` : ''}>${x || (kf ? '' : icoon(id))}</div></div>`;
@@ -436,7 +440,7 @@ const S = {
       g.op ? `<button class="knop reuze" data-a="kiek">${I.camera}Maak een foto</button>` : `<div class="tweeling"><button class="bol" data-a="hint" aria-label="Help mij">${I.lamp}</button>${kanPraten ? `<button class="bol" data-a="lees" aria-label="Zeg het nog een keer">${I.luid}</button>` : ''}</div>`, 'kl');
     return scherm(hg, w, top + (g.op ? '' : `<button class="puntjes" data-a="zegje" aria-label="Wat zegt ${T.figuur[t.thema][0]}?">${I.puntjes}</button>`), `${g.op ? '' : `<p class="zegt">${T.verhaal[t.thema][zinNr(t, i)]}</p>`}<div class="kt"><h1>${g.op ? 'Ren naar ' + lab(esc(de(id))) + '!' : q.titel}</h1>${kanPraten ? `<button class="rond" data-a="lees" aria-label="Lees voor">${I.luid}</button>` : ''}</div>
       <div class="raadsel">${q.html(g)}${tip}</div>${beurten}`,
-      `<div class="rij">${g.op || g.hint > 1 ? '' : knop('hint', I.lamp + 'Hint', 'wit')}${q.soort === 'rijm' || g.op || g.hint > 1 ? knop('kiek', I.camera + 'Maak de foto', 'groei') : `<button class="knop eerst" data-a="eerst" aria-label="Los eerst de puzzel op">${I.slot}${I.camera}</button>`}</div>`, 'sp' + (t.lft === '6-7' ? ' lft67' : '') + (g.zeg ? ' toonzeg' : ''));
+      `<div class="rij">${g.op || g.hint > 1 ? '' : knop('hint', I.lamp + 'Hint', 'wit')}${q.soort === 'rijm' || g.op || g.hint > 1 ? knop('kiek', I.camera + 'Maak de foto', 'groei') : `<button class="knop eerst" data-a="eerst" aria-label="Los eerst de puzzel op">${I.slot}${I.camera}</button>`}</div>`, 'sp' + (niv(t, i) === '6-7' ? ' lft67' : '') + (g.zeg ? ' toonzeg' : ''));
   },
   kaart() {
     const g = st.spel, t = tocht(g.id), n = t.plekken.length;
@@ -573,25 +577,25 @@ const vast = t => ({ places: t.plekken.filter(p => !eigen(p)) });
 const drie = (t, i) => { const r = rng(t, i, 'drie'), id = t.plekken[i]; return r.shuffle([id].concat(D.decoys(vast(t), id, 2, r))); };
 const SOORT = { '4-5': ['gat', 'puzzel', 'tweeling'], '6-7': ['rijm', 'puzzel', 'gat', 'code'], '8-10': ['rijm', 'puzzel', 'code', 'hussel'] };
 function puzzel(t, i) {
-  const id = t.plekken[i], w = woord(id), l = w.length, kan = SOORT[t.lft].filter(s => (s !== 'hussel' || l > 4) && (!eigen(id) || s === 'gat' || s === 'puzzel' || (s === 'hussel' && l < 14)));
-  const soort = kan.includes(pak(SOORT[t.lft], i + t.zaad)) ? pak(SOORT[t.lft], i + t.zaad) : pak(kan, i + t.zaad), r = rng(t, i, soort), u = beeld(t, id);
+  const id = t.plekken[i], w = woord(id), l = w.length, kan = SOORT[niv(t, i)].filter(s => (s !== 'hussel' || l > 4) && (!eigen(id) || s === 'gat' || s === 'puzzel' || (s === 'hussel' && l < 14)));
+  const soort = kan.includes(pak(SOORT[niv(t, i)], i + t.zaad)) ? pak(SOORT[niv(t, i)], i + t.zaad) : pak(kan, i + t.zaad), r = rng(t, i, soort), u = beeld(t, id);
   const los = `<div class="klein plop" style="${bg(u)}"></div>`;
   if (soort === 'rijm') return { soort, titel: 'Raad de plek', html: () => `<div class="leeskaart">${rijm(t, i).tekst.map(x => `<p>${x}</p>`).join('')}</div>` };
   if (soort === 'tweeling') {
-    const d = D.decoys(vast(t), id, kleuter(t) ? 2 : 6, r), c = r.shuffle(d.concat(d, [id]));
-    return { soort, titel: 'Wie is er alleen?', zeg: 'Alle plaatjes zijn er twee keer. Maar één plaatje is alleen. Welk plaatje? Tik erop.', html: g => `<div class="twee ${kleuter(t) ? 'ruim' : ''}">${c.map(x => `<button class="${g.op ? (x === id ? 'goed plop' : 'weg') : ''}" data-a="alleen" data-id="${x}" aria-label="${naam(x)}">${icoon(x)}</button>`).join('')}</div>` };
+    const d = D.decoys(vast(t), id, kleuter(t, i) ? 2 : 6, r), c = r.shuffle(d.concat(d, [id]));
+    return { soort, titel: 'Wie is er alleen?', zeg: 'Alle plaatjes zijn er twee keer. Maar één plaatje is alleen. Welk plaatje? Tik erop.', html: g => `<div class="twee ${kleuter(t, i) ? 'ruim' : ''}">${c.map(x => `<button class="${g.op ? (x === id ? 'goed plop' : 'weg') : ''}" data-a="alleen" data-id="${x}" aria-label="${naam(x)}">${icoon(x)}</button>`).join('')}</div>` };
   }
-  if (soort === 'gat') { const x = r.int(38, 62), y = r.int(38, 62); return { soort, titel: 'Wat is dit?', zeg: 'Je ziet een klein stukje van iets in huis. Wat is het? Maak het gat groter als je het niet weet.', html: g => `<div class="gat" ${g.op ? '' : 'data-a="groter" role="button"'} aria-label="Een stukje van de foto" style="${bg(u)};background-size:${g.op ? 100 : [480, 290, 185][g.gat || 0]}%;background-position:${x}% ${y}%"></div>${g.op || kleuter(t) ? '' : `<button class="groter" data-a="groter" aria-label="Maak het gat groter">${I.groter}Groter</button>`}` }; }
+  if (soort === 'gat') { const x = r.int(38, 62), y = r.int(38, 62); return { soort, titel: 'Wat is dit?', zeg: 'Je ziet een klein stukje van iets in huis. Wat is het? Maak het gat groter als je het niet weet.', html: g => `<div class="gat" ${g.op ? '' : 'data-a="groter" role="button"'} aria-label="Een stukje van de foto" style="${bg(u)};background-size:${g.op ? 100 : [480, 290, 185][g.gat || 0]}%;background-position:${x}% ${y}%"></div>${g.op || kleuter(t, i) ? '' : `<button class="groter" data-a="groter" aria-label="Maak het gat groter">${I.groter}Groter</button>`}` }; }
   if (soort === 'puzzel') {
-    const n = { '4-5': 2, '6-7': 3, '8-10': 4 }[t.lft], N = n * n; let p0 = r.shuffle(Array.from({ length: N }, (_, j) => j)); if (p0.every((x, j) => x === j)) p0.reverse();
+    const n = { '4-5': 2, '6-7': 3, '8-10': 4 }[niv(t, i)], N = n * n; let p0 = r.shuffle(Array.from({ length: N }, (_, j) => j)); if (p0.every((x, j) => x === j)) p0.reverse();
     return { soort, titel: 'Maak de foto heel', zeg: 'De foto ligt in stukjes. Tik op twee stukjes om ze om te wisselen.', p0, html: g => { const p = g.op ? p0.map((x, j) => j) : g.vol || p0; return `<div class="stukjes ${g.op ? 'af plop' : ''}" style="--n:${n}">${p.map((x, j) => `<button data-a="stukje" data-i="${j}" class="${!g.op && g.kies === j ? 'kies' : ''}" aria-label="Stukje ${j + 1}" style="${bg(u)};background-size:${n * 100}%;background-position:${x % n / (n - 1) * 100}% ${Math.floor(x / n) / (n - 1) * 100}%"></button>`).join('')}</div>${g.op ? '' : `<p class="uitlegje">${I.wissel}<span>Tik op twee stukjes</span></p>`}`; } };
   }
   const rijtje = `style="--n:${l > 10 ? Math.ceil(l / 2) : l}"`;
   // Beginnende lezers kennen eerst de kleine letters: 6 en 7 krijgt geen hoofdletters.
-  const lt = x => t.lft === '6-7' ? x.toLowerCase() : x;
+  const lt = x => niv(t, i) === '6-7' ? x.toLowerCase() : x;
   if (soort === 'code') {
     const uq = [...new Set(w)], ex = r.shuffle([...'ABDEGHIKLMNOPRSTUVZ'].filter(x => !uq.includes(x))).slice(0, Math.max(1, 12 - uq.length)), L = uq.concat(ex).sort(), g0 = r.shuffle(D.GLYPH.map((x, j) => j)), gl = {};
-    L.forEach((x, j) => { gl[x] = D.svg('0 0 40 40', D.GLYPH[g0[j]], '', 3.5); }); const weg = t.lft === '8-10' ? r.shuffle(uq).slice(0, Math.floor(uq.length / 2)) : [], vlek = '<svg viewBox="0 0 40 40"><path d="M8 20Q4 8 18 8Q30 2 34 16Q40 30 24 32Q8 36 8 20Z" fill="#3A2B66"/></svg>'; // inktvlekken: die letters moet je zelf bedenken
+    L.forEach((x, j) => { gl[x] = D.svg('0 0 40 40', D.GLYPH[g0[j]], '', 3.5); }); const weg = niv(t, i) === '8-10' ? r.shuffle(uq).slice(0, Math.floor(uq.length / 2)) : [], vlek = '<svg viewBox="0 0 40 40"><path d="M8 20Q4 8 18 8Q30 2 34 16Q40 30 24 32Q8 36 8 20Z" fill="#3A2B66"/></svg>'; // inktvlekken: die letters moet je zelf bedenken
     return { soort, titel: 'Geheim&shy;schrift', w, zeg: 'Geheimschrift. Elk teken is een letter. Zoek hetzelfde teken bij de knoppen en tik de letter aan.', html: g => { const k = g.op ? l : g.let || 0; return `<div class="code" ${rijtje}>${[...w].map((x, j) => `<span class="${j === k ? 'nu' : ''}">${gl[x]}<b>${j < k ? lt(x) : ''}</b></span>`).join('')}</div>${g.op ? los : `<div class="sleutel">${L.map(x => `<button data-a="letter" data-id="${x}" ${weg.includes(x) ? `aria-label="${x}, het teken is onleesbaar"` : ''}>${weg.includes(x) ? vlek : gl[x]}${lt(x)}</button>`).join('')}</div>${weg.length ? `<p class="uitlegje vlek">${vlek}<span>Een vlek? Raad de letter.</span></p>` : ''}`}`; } };
   }
   const h = r.shuffle([...w].map((x, j) => j)); if (h.map(j => w[j]).join('') === w) h.reverse();
@@ -604,7 +608,7 @@ let rust = 0, geholpen = '';
 for (const x of ['pointerdown', 'keydown']) document.addEventListener(x, () => { rust = 0; }, true);
 setInterval(() => {
   const g = st.spel; if (st.waar !== 'spel' || !g || g.fase !== 'raadsel' || document.hidden || !blad.hidden || !cam.hidden || !uitleg.hidden || !game.hidden || $('laden') || bronnen.length) return;
-  const t = nu(), kl = kleuter(t), k = g.id + g.i + (g.op ? 'op' : ''); rust++;
+  const t = nu(), kl = kleuter(t, g.i), k = g.id + g.i + (g.op ? 'op' : ''); rust++;
   const stap = g.op ? (rust === 45 ? 'foto' : '') : kl ? (rust === 15 ? 'help' : rust === 40 && g.hint < 1 ? 'doe' : '') : rust === 40 && g.hint < 2 ? 'help' : '';
   if (!stap || geholpen === k + stap) return; geholpen = k + stap;
   if (stap === 'doe') return A.hint();
@@ -646,12 +650,12 @@ const nu = () => tocht(st.spel.id);
 const lijnNu = () => (st.spel && st.spel.lijn) || 0, zinNr = (t, i) => i === t.plekken.length - 1 ? 7 : (i + lijnNu() * 3) % 7, taakIx = (t, i) => (i + t.zaad + lijnNu() * 2) % 7;
 const verhaalNr = (t, i) => t.thema + '-v' + zinNr(t, i), taakNr = (t, i) => t.thema + '-o' + taakIx(t, i);
 // De nieuwe zinnen (hulp, beurten, kennismaken) zijn ingesproken zodra dit op true staat.
-const leesIds = () => { const t = nu(), i = st.spel.i, q = puzzel(t, i); return [verhaalNr(t, i)].concat(q.soort === 'rijm' ? ['a-raad', rijm(t, i).id] : ['a-' + (kleuter(t) && NIEUW_KLAAR ? 'k' : '') + q.soort]); };
-const autoLees = () => { if (nu().lft === '4-5') zeg(leesIds(), 0.3); };
-const opgelost = () => { st.spel.op = true; goed(); toonScherm(); if (nu().lft === '4-5') zeg(['a-ren'], 0.45); hulp.textContent = 'Opgelost'; };
+const leesIds = () => { const t = nu(), i = st.spel.i, q = puzzel(t, i); return [verhaalNr(t, i)].concat(q.soort === 'rijm' ? ['a-raad', rijm(t, i).id] : ['a-' + (kleuter(t, i) && NIEUW_KLAAR ? 'k' : '') + q.soort]); };
+const autoLees = () => { if (kleuter(nu(), st.spel.i)) zeg(leesIds(), 0.3); };
+const opgelost = () => { st.spel.op = true; goed(); toonScherm(); if (kleuter(nu(), st.spel.i)) zeg(['a-ren'], 0.45); hulp.textContent = 'Opgelost'; };
 function gevonden(s) {
   const g = st.spel, t = nu(), l = g.i === t.plekken.length - 1; g.sterren[g.i] = s; g.fase = 'goed'; ga('spel'); effect('gevonden'); if (l) confetti('spel');
-  zeg(l ? ['a-schat'] : [pak(NIEUW_KLAAR ? ['a-gevonden', 'a-gevonden3', 'a-gevonden2', 'a-top'] : ['a-gevonden', 'a-gevonden3'], g.i)].concat(t.lft === '4-5' ? taakNr(t, g.i) : []), l ? 2.4 : 1.4);
+  zeg(l ? ['a-schat'] : [pak(NIEUW_KLAAR ? ['a-gevonden', 'a-gevonden3', 'a-gevonden2', 'a-top'] : ['a-gevonden', 'a-gevonden3'], g.i)].concat(kleuter(t, g.i) ? taakNr(t, g.i) : []), l ? 2.4 : 1.4);
 }
 let laatste = null; // de laatste foto van het kind: keurt een ouder hem goed, dan leert de app ervan
 function kidFoto() {
@@ -661,9 +665,9 @@ function kidFoto() {
     zetFoto(kidK(t, i), f.u, null); g.fase = 'kijkt'; ga('spel');
     if (t !== VB) await vulAan(t, [t.plekken[i]]); const [k] = await Promise.all([t === VB ? null : kenmerk(f.rgba), new Promise(o => setTimeout(o, 1300))]); if (k) laatste = { u: f.u, k };
     if (st.spel !== g || g.i !== i || g.fase !== 'kijkt' || st.waar !== 'spel') return;
-    if (t === VB || klopt(t, i, k, g.mis)) return gevonden(kleuter(t) ? 3 : Math.max(1, 3 - g.hint));
+    if (t === VB || klopt(t, i, k, g.mis)) return gevonden(kleuter(t, i) ? 3 : Math.max(1, 3 - g.hint));
     const rf = foto.get(refK(t, t.plekken[i])); if (!k || !rf || !rf.k) { g.fase = 'naast'; return ga('spel'); } // niets om mee te vergelijken: de kinderen kijken zelf
-    g.raad = f.licht < 60 ? 'donker' : f.bewogen ? 'bewogen' : ''; g.mis++; if (kleuter(t)) { g.fase = 'naast'; ga('spel'); return zeg(['a-mis'], 0.4); } // een kleuter legt de foto's meteen naast elkaar
+    g.raad = f.licht < 60 ? 'donker' : f.bewogen ? 'bewogen' : ''; g.mis++; if (kleuter(t, i)) { g.fase = 'naast'; ga('spel'); return zeg(['a-mis'], 0.4); } // een kleuter legt de foto's meteen naast elkaar
     g.fase = 'mis'; ga('spel'); mis(); zeg(['a-mis'], 0.4);
   });
 }
@@ -779,14 +783,14 @@ const A = {
   kopieer() { poort(() => { const t = tocht(st.id); A.nodig(); navigator.clipboard.writeText(nodigTekst(t)).then(() => toast('Gekopieerd. Plak het in een bericht.'), () => toast(ADRES)); }); },
   async stuurkaart() { await toonKaart(); const t = tocht(st.id), d = kaart && { files: [kaart], title: 'Speurtocht bij ' + t.naam, text: nodigTekst(t) }; if (d && navigator.canShare && navigator.canShare(d)) return delen(d); if (kaart) { const a = document.createElement('a'); a.href = URL.createObjectURL(kaart); a.download = kaart.name; a.click(); toast('De uitnodiging is bewaard als afbeelding.'); } },
   uitleg() { try { wek(); } catch (e) {} toonUitleg(); },
-  hoi(d, el) { const t = st.waar === 'snel' ? st.vlug : /spel|einde|kaart|schat$/.test(st.waar) ? nu() : tocht(st.id); el.classList.remove('spring'); void el.offsetWidth; el.classList.add('spring'); tok(); if (st.waar === 'spel' && st.spel.fase === 'raadsel' && !st.spel.op && !kleuter(t)) return A.zegje(); if (NIEUW_KLAAR) zeg([t.thema + '-hoi']); },
+  hoi(d, el) { const t = st.waar === 'snel' ? st.vlug : /spel|einde|kaart|schat$/.test(st.waar) ? nu() : tocht(st.id); el.classList.remove('spring'); void el.offsetWidth; el.classList.add('spring'); tok(); if (st.waar === 'spel' && st.spel.fase === 'raadsel' && !st.spel.op && !kleuter(t, st.spel.i)) return A.zegje(); if (NIEUW_KLAAR) zeg([t.thema + '-hoi']); },
   snel() { st.vlug = Object.assign(leeg(), { thema: pak(TH.filter(x => isEr(x.id + '-v0')), Math.floor(Math.random() * 99)).id, plekken: snelleRoute(), naam: (st.vlug && !st.vlug.om && st.vlug.naam) || '', lft: (st.vlug && !st.vlug.om && st.vlug.lft) || '6-7' }); ga('snel'); },
   anders() { const i = TH.findIndex(t => t.id === st.vlug.thema); st.vlug.thema = TH[(i + 1) % TH.length].id; hoor(); toonScherm(); },
   omdraaien() { const van = st.waar; A.snel(); Object.assign(st.vlug, { om: true, naam: '', lft: '8-10', van }); toonScherm(); },
   // Vanaf het slotscherm: nog een keer, met andere plekken of omgedraaid. Terug brengt je weer bij de schat.
   snelterug() { const e = st.vlug && st.vlug.van === 'einde' && st.spel && st.spel.eind; ga(e ? 'einde' : 'begin', 'terug'); },
-  nieuweplekken() { const t = nu(); A.snel(); const k = snelleRoute(t.plekken); Object.assign(st.vlug, { naam: t.naam, kids: t.kids.slice(), lft: t.lft, plekken: k, van: 'einde' }); toonScherm(); },
-  nuzoek() { const g = levend(st.tochten).find(x => !x.om); A.snel(); Object.assign(st.vlug, { van: 'einde' }, g ? { naam: g.naam, kids: g.kids.slice(), lft: g.lft } : {}); toonScherm(); },
+  nieuweplekken() { const t = nu(); A.snel(); const k = snelleRoute(t.plekken); Object.assign(st.vlug, { naam: t.naam, kids: t.kids.slice(), lft: t.lft, lfts: t.lfts && t.lfts.slice(), plekken: k, van: 'einde' }); toonScherm(); },
+  nuzoek() { const g = levend(st.tochten).find(x => !x.om); A.snel(); Object.assign(st.vlug, { van: 'einde' }, g ? { naam: g.naam, kids: g.kids.slice(), lft: g.lft, lfts: g.lfts && g.lfts.slice() } : {}); toonScherm(); },
   eigen1() { const g = st.spel; st.spel = null; if (g && g.id === 'voorbeeld') wisFotos('voorbeeld/'); A.snel(); },
   // Van snel naar zelf maken, met wat er al is ingevuld.
   meer() { const m = st.vlug; bergKlad(); st.maak = Object.assign(leeg(), { thema: m.thema, naam: m.naam.trim(), lft: m.lft }); st.vlug = null; st.stap = 1; gat = null; maakVan = 'begin'; ga('maak'); },
@@ -844,7 +848,9 @@ const A = {
   hervat() { if (!blad.hidden) sluit(); if (st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; ga(st.spel.eind ? 'einde' : 'spel'); wakker(true); },
   installeer() { openBlad(`<h2 id="bk">Op je beginscherm</h2><ol><li>Tik in Safari op de deelknop: het vierkantje met de pijl omhoog. Zie je hem niet, tik dan eerst op de drie puntjes.</li><li>Kies <b>Zet op beginscherm</b>. Staat het er niet, scrol dan omlaag of tik op meer.</li><li>Laat <b>Open als webapp</b> aan staan als je dat ziet, en tik op <b>Voeg toe</b>.</li></ol>${knop('dicht', 'Begrepen')}`); },
   thema(d) { if (st.maak.thema === d.id) return; st.maak.thema = d.id; hoor(); toonScherm(); app.querySelector('.s').classList.add('nieuw'); },
-  lft(d) { st.maak.lft = d.id; toonScherm(); }, kidweg(d) { st.maak.kids.splice(+d.i, 1); toonScherm(); },
+  lft(d) { st.maak.lft = d.id; toonScherm(); }, kidweg(d) { const m = st.maak; m.kids.splice(+d.i, 1); if (m.lfts) { m.lfts.splice(+d.i + 1, 1); jongste(m); } toonScherm(); },
+  nietgelijk() { const m = st.maak; m.lfts = m.lfts ? null : [m.naam].concat(m.kids).map(() => m.lft); toonScherm(); },
+  lftk(d) { const m = st.maak; m.lfts[+d.i] = d.id; jongste(m); toonScherm(); },
   plek(d) { const l = st.maak.plekken, i = l.indexOf(d.id); fout = ''; if (i >= 0) { l.splice(i, 1); gat = st.maak.id ? { i, id: d.id } : null; } else if (l.length < 8) { if (gat && gat.id !== d.id) l.splice(gat.i, 0, d.id); else l.push(d.id); gat = null; } else fout = 'Acht plekken is het maximum. Tik er eerst een uit.'; toonScherm(); },
   schud() { const m = st.maak, o = m.plekken.join(); for (let k = 0; k < 9 && m.plekken.join() === o; k++) m.plekken = D.makeRng(Math.random()).shuffle(m.plekken); toonScherm(); },
   maakterug() { if (st.stap) { st.stap--; ga('maak', 'terug'); } else if (st.maak.id) { st.id = st.maak.id; st.maak = null; pakKlad(); ga(maakVan === 'beheer' ? maakVan : 'tocht', 'terug'); } else ga(maakVan, 'terug'); },
@@ -924,7 +930,7 @@ const A = {
   eerst(d, el) { schud(el); toast('Los eerst de puzzel op'); },
   lees() { leesOf(st.spel.op ? ['a-ren'] : leesIds()); }, leesopdracht() { leesOf([taakNr(nu(), st.spel.i)]); },
   hint(d) {
-    const g = st.spel, t = nu(); g.hint = eigen(t.plekken[g.i]) ? 2 : g.hint + 1; nuWissel(); if (kleuter(t) && g.hint > 1) return opgelost();
+    const g = st.spel, t = nu(); g.hint = eigen(t.plekken[g.i]) ? 2 : g.hint + 1; nuWissel(); if (kleuter(t, g.i) && g.hint > 1) return opgelost();
     toonScherm(); const el = app.querySelector('.tip'); if (el) el.scrollIntoView({ block: 'nearest' });
     if (st.geluid) zeg([g.hint > 1 ? 'a-kijk' : 'a-hint'], 0.2);
   },
@@ -933,7 +939,7 @@ const A = {
   alleen(d, el) { if (st.spel.op) return; if (d.id === nu().plekken[st.spel.i]) opgelost(); else schud(el); },
   stukje(d) { const g = st.spel, j = +d.i; if (g.op) return; if (g.kies == null) g.kies = j; else { if (g.kies !== j) { const v = (g.vol || puzzel(nu(), g.i).p0).slice(); [v[j], v[g.kies]] = [v[g.kies], v[j]]; g.vol = v; } g.kies = null; if (g.vol && g.vol.every((x, k) => x === k)) return opgelost(); } tok(); toonScherm(); },
   letter(d, el) { const g = st.spel, q = puzzel(nu(), g.i), k = g.let || 0; if (d.id !== q.w[k]) return schud(el); g.let = k + 1; if (d.j) g.gebruikt = (g.gebruikt || []).concat(+d.j); if (g.let === q.w.length) opgelost(); else { tok(); toonScherm(); } },
-  kiek() { kidFoto(); }, raadsel() { st.spel.fase = 'raadsel'; ga('spel', 'terug'); }, vergelijk() { st.spel.fase = 'naast'; ga('spel'); }, tochgoed() { const t = nu(); const kl = kleuter(t); if (laatste && t !== VB && !kl) zetFoto(refK(t, t.plekken[st.spel.i]) + '+', laatste.u, laatste.k); gevonden(kl ? 3 : Math.max(1, 3 - st.spel.hint)); },
+  kiek() { kidFoto(); }, raadsel() { st.spel.fase = 'raadsel'; ga('spel', 'terug'); }, vergelijk() { st.spel.fase = 'naast'; ga('spel'); }, tochgoed() { const t = nu(); const kl = kleuter(t, st.spel.i); if (laatste && t !== VB && !kl) zetFoto(refK(t, t.plekken[st.spel.i]) + '+', laatste.u, laatste.k); gevonden(kl ? 3 : Math.max(1, 3 - st.spel.hint)); },
   doemee() {
     const g = st.spel, i = g.i, v = app.querySelector('.dansvak'), a = v.querySelector('.aftel'); app.querySelector('.voet').style.visibility = 'hidden'; v.classList.add('bezig'); a.hidden = false; danst = true; hoor(); let n = 10;
     const tel = () => { if (st.spel !== g || g.i !== i || !v.isConnected) { danst = false; return hoor(); } if (n === 0) { g.gedaan = true; danst = false; hoor(); goed(); return toonScherm(); } a.textContent = n--; if (!blad.hidden) n++; setTimeout(tel, 850); }; tel();
@@ -980,7 +986,7 @@ const A = {
 };
 function voegToe(f) {
   const e = $(f), n = e && e.value.replace(/\s+/g, ' ').trim(), m = st.maak; if (e) e.value = ''; if (!n) return false;
-  if (f === 'kid') { if (m.kids.length < 11) m.kids.push(n); } else if (m.plekken.length > 7) fout = 'Acht plekken is het maximum. Tik er eerst een uit.'; else if (!m.plekken.some(p => p.toLowerCase() === '+' + n.toLowerCase())) { m.plekken.splice(gat ? gat.i : m.plekken.length, 0, '+' + n); gat = null; }
+  if (f === 'kid') { if (m.kids.length < 11) { m.kids.push(n); if (m.lfts) m.lfts.push(m.lft); } } else if (m.plekken.length > 7) fout = 'Acht plekken is het maximum. Tik er eerst een uit.'; else if (!m.plekken.some(p => p.toLowerCase() === '+' + n.toLowerCase())) { m.plekken.splice(gat ? gat.i : m.plekken.length, 0, '+' + n); gat = null; }
   return true;
 }
 let slik = 0, raakt = { x: 0, y: 0 }, zelfde = null; // zelfde: na een schakelaar die het blad laat verspringen telt een tweede tik op dezelfde plek niet
