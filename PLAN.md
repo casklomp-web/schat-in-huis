@@ -9,6 +9,10 @@
 - Een speurtocht maken gaat met één vraag per scherm: wie, oud, waar, tuin, thema, route (stappen in app.js).
 - Zet geen nieuwe knoppen op het begin. Extra's horen bij Kinderhoek of Ouders.
 - t.ligt houdt bij of de schat er ligt: 0 is nog verstoppen, 1 is klaar.
+## Link vanaf de website (sinds schat-23)
+- `?speel=voorbeeld` opent meteen het voorbeeld, zonder film. Een speurtocht die bezig is, gaat voor.
+- `?thema=<id>` opent een nieuwe speurtocht in dat thema.
+
 ## Altijd
 - Elke versie krijgt een label in GitHub (schat-21 enzovoort). Terugzetten: haal dat label op en zet het live met een hoger nummer.
 - Nieuwe versie: verhoog het nummer in sw.js en achter ?v= in index.html.

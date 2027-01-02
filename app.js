@@ -1148,8 +1148,10 @@ if (window.visualViewport) visualViewport.addEventListener('resize', opSlot);
 for (const x of ['gesturestart', 'gesturechange']) document.addEventListener(x, e => { if (document.documentElement.classList.contains('speelt')) e.preventDefault(); }, { passive: false });
 
 // Vanaf de tips-pagina's: ?thema=ridders opent meteen een nieuwe speurtocht in dat thema.
-const wens = new URLSearchParams(location.search).get('thema');
+const vraagt = new URLSearchParams(location.search), wens = vraagt.get('thema');
 if (wens && TH.some(t => t.id === wens)) { bergKlad(); st.maak = Object.assign(leeg(), { thema: wens, vastThema: 1 }); st.stap = 'wie'; st.waar = 'maak'; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+// Vanaf de website: ?speel=voorbeeld opent meteen het voorbeeld. Is er een speurtocht bezig, dan gaat die voor.
+if (vraagt.get('speel') === 'voorbeeld') { if (!/^(spel|kaart|schat|einde|maak)$/.test(st.waar)) { st.id = 'voorbeeld'; st.waar = 'geef'; } try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 // Ging de app dicht tijdens Wijzigen? Dan terug naar de speurtocht, op slot: de geheime plekken staan anders zo in beeld.
 if (st.maak && st.maak.id) { if (st.waar === 'maak') { st.id = st.maak.id; st.waar = tocht(st.id) ? 'tocht' : 'begin'; } st.maak = null; pakKlad(); }
 openDb().then(() => { ruimOp(); if (/beheer|instellingen|hoek|ouders|tips/.test(st.waar)) st.waar = 'begin'; if (st.spel && st.spel.fase === 'kijkt') st.spel.fase = 'raadsel'; toonScherm(); if (/spel|kaart/.test(st.waar)) wakker(true); if (st.waar === 'kaart') kaartLoop(); startKlaar(); });
