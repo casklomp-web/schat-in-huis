@@ -143,7 +143,7 @@ const goed = () => effect('goed'), mis = () => effect('fout'), tok = () => effec
 const kanPraten = !!(window.AudioContext || window.webkitAudioContext);
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // ook hoorbaar als de iPhone op stil staat
 // Staat de mannenstem er helemaal in? Zet dan op true.
-const MAN_KLAAR = false, NIEUW_KLAAR = false;
+const MAN_KLAAR = false, NIEUW_KLAAR = true;
 // Zinnen die nog ingesproken moeten worden: niet ophalen zolang ze er niet zijn.
 // Tuinplekken zonder opname. Haal een plek weg zodra zijn twee raadsels (r- en q-) er in beide stemmen zijn.
 const TUIN_STIL = ['glijbaan', 'zandbak', 'tuintafel', 'trampoline', 'vogelhuisje'];

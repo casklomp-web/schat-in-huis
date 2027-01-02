@@ -1,7 +1,7 @@
 # Schat in Huis: notities voor de bouw
 **De promotie is nog niet gestart.** Het hele plan staat niet in deze map. Begin pas als de eigenaar zegt dat het mag. Tot die tijd blijft GESTART=false in maak-tips.js en noindex in index.html staan.
 ## Eerst te bouwen
-1. Stemmen afmaken (loopt).
+1. Stemmen afmaken: de vrouwenstem is compleet sinds schat-22. De mannenstem volgt (MAN_KLAAR in app.js op true als alle 401 zinnen in stem-man/ staan).
 2. De tuin: staat erin sinds schat-21. Nog te doen: de tien raadsels van glijbaan, zandbak, tuintafel, trampoline en vogelhuisje inspreken (haal de plek dan uit TUIN_STIL in app.js) en twee gezinnen in hun eigen tuin laten spelen.
 3. Pakketten voor speciale dagen, met elk een eigen spelletje.
 ## Zo zit de app in elkaar (sinds schat-21)
