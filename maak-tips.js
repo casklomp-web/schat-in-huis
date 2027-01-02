@@ -5,7 +5,7 @@ const fs=require('fs'),dir=__dirname+'/';global.window={};
 window.SchatPreview=require(dir+'tekeningen.js');require(dir+'themas.js');require(dir+'teksten.js');
 const P=window.SchatPreview,T=window.TEKST,TH=window.THEMAS,U='https://casklomp-web.github.io/schat-in-huis/',DAT='2026-12-31';
 const nav=[['./','Overzicht'],['raadsels.html','Raadsels'],['opdrachten.html','Opdrachten'],['stappenplan.html','Stappenplan'],['regen.html','Feestje bij regen'],['privacy.html','Privacy']];
-const oproep=(h,t,q='')=>`<aside class="oproep"><h2>${h}</h2><p>${t}</p><a class="knop" href="../${q}">Open de gratis app</a></aside>`;
+const oproep=(h,t,q='')=>`<aside class="oproep"><h2>${h}</h2><p>${t}</p><a class="knop" href="../${q}">Open de app</a></aside>`;
 function pagina(f,titel,oms,h1,th,body,soort='Article'){
  const url=U+'tips/'+(f==='index.html'?'':f),ld=soort==='Article'?{'@context':'https://schema.org','@type':'Article',headline:h1,description:oms,inLanguage:'nl-NL',datePublished:DAT,dateModified:DAT,image:U+'img/delen.png',author:{'@type':'Organization',name:'Schat in Huis',url:U},mainEntityOfPage:url}:{'@context':'https://schema.org','@type':'WebApplication',name:'Schat in Huis',url:U,description:oms,inLanguage:'nl-NL',applicationCategory:'GameApplication',operatingSystem:'iOS, Android',offers:{'@type':'Offer',price:'0',priceCurrency:'EUR'}};
  fs.writeFileSync(dir+'tips/'+f,`<!DOCTYPE html>
@@ -35,13 +35,13 @@ ${body}
 const N=P.PLACES.length;
 const OP=TH.reduce((n,t)=>n+T.opdracht[t.id].length,0);
 const kamers=[['keuken','Raadsels voor de keuken'],['woonkamer','Raadsels voor de woonkamer'],['gang','Raadsels voor de gang'],['badkamer','Raadsels voor de badkamer, wc en was'],['boven','Raadsels voor de slaapkamer'],['buiten','Raadsels voor buiten']];
-pagina('index.html','Speurtocht-app voor een kinderfeestje thuis | Schat in Huis','Gratis app voor een speurtocht door je eigen huis. Kies een thema, maak foto’s van de verstopplekken en laat kinderen van 4 tot 10 jaar de schat zoeken.','Een speurtocht door je eigen huis, klaar in tien minuten','piraten',`
+pagina('index.html','Speurtocht-app voor een kinderfeestje thuis | Schat in Huis','Maak een speurtocht door je eigen huis. Kies een thema, maak foto’s van de verstopplekken en laat kinderen van 4 tot 10 jaar de schat zoeken.','Een speurtocht door je eigen huis, klaar in tien minuten','piraten',`
 <p class="intro">Je kiest een thema en loopt één rondje met je telefoon. Daarna kraken de kinderen raadsels, rennen ze door het huis en maken ze op elke plek een foto. Bij de laatste ligt de schat.</p>
-<p><a class="knop" href="../">Open de gratis app</a></p>
+<p><a class="knop" href="../">Open de app</a></p>
 <h2>Zo werkt het</h2>
 <ol><li><strong>Kies een thema en 3 tot 8 plekken.</strong> Er zijn ${TH.length} thema’s, van piraten tot brandweer. Eigen plekken, zoals een piano, kan ook.</li><li><strong>Maak van elke plek een foto.</strong> Leg bij de laatste plek iets lekkers of leuks neer.</li><li><strong>Geef de telefoon aan de kinderen.</strong> Ze lossen rijmpjes, fotopuzzels en geheimschrift op. Voor 4 en 5 jaar wordt alles voorgelezen.</li><li><strong>Ze maken op elke plek een foto.</strong> De app vergelijkt die met die van jou en geeft sterren.</li></ol>
 <h2>Handig om te weten</h2>
-<ul><li>Gratis, zonder account en zonder reclame.</li><li>Je hebt geen printer nodig.</li><li>De foto’s blijven op je telefoon.</li><li>Na de eerste keer werkt de app ook zonder internet.</li></ul>
+<ul><li>De eerste speurtocht is gratis. Daarna kost de app € 14,99, één keer.</li><li>Zonder account en zonder reclame.</li><li>Je hebt geen printer nodig.</li><li>De foto’s blijven op je telefoon.</li><li>Na de eerste keer werkt de app ook zonder internet.</li></ul>
 <h2>Op je telefoon zetten</h2>
 <p><strong>iPhone:</strong> open de app in Safari, tik op de deelknop en kies ‘Zet op beginscherm’.<br><strong>Android:</strong> open de app in Chrome, tik op de drie puntjes en kies ‘App installeren’ of ‘Toevoegen aan startscherm’.</p>
 <h2>Tips voor je speurtocht</h2>
