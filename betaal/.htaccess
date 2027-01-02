@@ -1,0 +1,5 @@
+# Alleen de pagina’s die nodig zijn mogen open
+<FilesMatch "^(kern|config.*|maak-codes)\.php$|^schil\.html$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
