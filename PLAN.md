@@ -16,9 +16,12 @@
 - Rijen bij Ouders en Tips: één regel uitleg en een plaatje uit PIC dat zegt wat erachter zit.
 
 ## De openingsfilm (sinds schat-25)
-- Voor de ouder en kort: drie scènes, samen elf seconden. Niet langer maken.
-- De muziek is muziek/kort.mp3 en valt precies op het beeld.
-- De zinnen f-a, f-b en f-c moeten nog worden ingesproken. Zet daarna FILM_KLAAR in app.js op true. De oude zinnen f-0 tot en met f-6 doen niet meer mee.
+Eén vlucht van 15,6 s, zonder stappen: huis in de verte bij maanlicht, de schat valt door de schoorsteen, de gevel gaat open als een poppenhuis, we vliegen de woonkamer in, mama maakt een foto en verstopt de kist achter de bank, de kinderen bedenken "de bank!", rennen erheen en vinden hem, de vriendjes vliegen het huis in, het wordt dag en de titel komt terug. Voor ouder én kind; hij moet zin geven om te spelen, niet uitleggen. Niet langer maken en geen stappen, balkjes of uitleg terugzetten (wens van Cas).
+- `opening.js`: alles hangt aan de tijd `t`. Camera = `STAND` (tijd, x, y, breedte, hoogte, tempo), zinnen = `ZIN` (begin, tekst, stilstaand beeld, kaart weg), knop = `KNOP` (14,35 s). `Film.speel` speelt, `Film.proef` tekent één beeld voor een test.
+- Zinnen zijn f-0, f-1, f-2 en f-6 (stonden al ingesproken). De eerste staat onder de titel, de andere op een kaart die weggaat als de stem klaar is.
+- Muziek `muziek/kort.mp3` is op het beeld gemaakt (klank/stukken.py, `kort()`). Verschuif je een moment in het beeld, dan ook daar. De klap op 12,0 is de luidste plek; de stem begint daarom pas op 12,5.
+- Minder beweging aan op de telefoon: vier stilstaande beelden. Trage telefoon: het beeld wordt iets grover, de film blijft op tijd.
+- Gekeurd door een aparte filmregisseur: eerst een 7, na verwerking 8,5, daarna de laatste vier punten ook opgelost.
 
 ## Link vanaf de website (sinds schat-23)
 - `?speel=voorbeeld` opent meteen het voorbeeld, zonder film. Een speurtocht die bezig is, gaat voor.

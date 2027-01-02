@@ -230,14 +230,8 @@ a.link{color:inherit;display:flex;align-items:center}.tips{justify-content:cente
 .pauze *{animation-play-state:paused!important}
 }
 @media(prefers-reduced-motion:reduce){.kistje.open .deksel{transform:translateY(-34px) rotate(-16deg)}.flits,.stof{opacity:0}.scan{display:none}}
-#uitleg{background:#fff}.filmbeeld{flex:1;min-height:0;position:relative;overflow:hidden;transition:background .3s}.filmbeeld>svg{position:absolute;inset:0;height:100%;overflow:visible}
-.tikhelft{position:absolute;top:70px;bottom:0;width:38%}.tikhelft.l{left:0}.tikhelft.r{right:0;width:62%}.tikhelft:focus-visible{outline-offset:-6px}
-.filmtop{position:absolute;left:14px;right:14px;top:calc(var(--t) + 10px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}.balkjes{flex:0 0 100%;display:flex;gap:5px}.balkjes i{flex:1;height:7px;border-radius:4px;background:rgba(35,24,21,.28);overflow:hidden}.balkjes b{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}
+.filmtop{position:absolute;left:14px;right:14px;top:calc(var(--t) + 10px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .filmtop .over{margin-left:auto;background:#fff;border-radius:24px;padding:0 18px;min-height:var(--tik);font-weight:800;box-shadow:0 2px 8px rgba(35,24,21,.18);position:static!important}
-.filmtekst{flex:none;margin-top:-26px;border-radius:26px 26px 0 0;background:#fff;position:relative;padding:24px 22px calc(var(--b) + 14px);display:grid;gap:12px;min-height:calc(var(--b) + 196px);align-content:center}.filmtekst p{font:800 var(--m4)/1.3 Figtree,sans-serif;text-align:center;text-wrap:balance}
-.filmtekst .knop,.filmtekst .link{display:none}.slot .filmtekst .knop,.slot .filmtekst .link{display:flex;align-items:center}.slot .filmtop .over{visibility:hidden}
-.filmvoet{display:flex;justify-content:center;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:var(--m1)}.filmvoet label{display:flex;align-items:center;gap:9px;margin:0;min-height:var(--tik);font-weight:600}.filmvoet input{width:24px;height:24px;accent-color:var(--rood,#C02A17);flex:none}
-@media(max-height:620px){.filmtekst{min-height:160px;gap:8px;padding-top:18px}.filmtekst p{font-size:var(--m3)}}
 /* spelletjes */
 #game{position:fixed;inset:0;z-index:4;max-width:520px;margin:auto;touch-action:none;background:var(--zacht)}
 .spelvlak{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}.achter{position:absolute;inset:0}.achter svg{height:100%}
@@ -464,7 +458,7 @@ html.geluiduit :is(.kt,.leeskaart) .rond{--s:40px;background:var(--vlak);color:v
 #blad .kaartje{width:min(100%,300px)}#blad .kaartje.hoogk{width:min(46vw,240px,24vh)}#blad .kaartje.breed{width:min(100%,360px,34vh)}
 .schatvak{overflow:visible}.schatscherm .verhaal,.schatscherm .voet{position:relative;z-index:1}
 .tb-foto{width:min(80vw,68vh)}.tb-tekst svg{width:min(40vw,34vh)}
-.filmtekst p{font-size:2.5rem;line-height:1.22}.verhaal p{font-size:var(--m4);line-height:1.32}.verhaal .klein2{font-size:var(--m2)}
+.verhaal p{font-size:var(--m4);line-height:1.32}.verhaal .klein2{font-size:var(--m2)}
 /* spelletjes: alles een maat groter. Het vangspel rekent in punten, dus dat vergroten we als geheel. */
 .spelvlak header{z-index:1}.veld.vang{--z:1.5;position:absolute;left:0;top:0;width:calc(100%/var(--z));height:calc((100% - var(--b))/var(--z));margin:0;transform:scale(var(--z));transform-origin:0 0}
 .doos{padding-top:50%}.verstopt{width:84px;margin:-42px 0 0 -42px}button.verstopt{width:80px;margin:-40px 0 0 -40px}.beurtnu{min-width:240px;padding:16px}.vakjes{gap:12px}.vakjes b{width:76px;height:84px;line-height:84px;font-size:var(--m5);border-radius:18px}.toetsen{gap:14px}.toetsen button{font-size:var(--m5);border-radius:28px}
@@ -481,7 +475,6 @@ html.geluiduit :is(.kt,.leeskaart) .rond{--s:40px;background:var(--vlak);color:v
 .mdn>.mid{justify-content:safe center}.raadsel:has(.leeskaart){justify-content:center}
 .verhaal,.schatscherm .verhaal{margin-inline:auto;width:min(100% - 48px,620px);padding:24px 32px}.kaartscherm .voet,.schatscherm .voet{padding-inline:max(24px,calc(50% - 310px))}
 .verfbak{padding:26px max(28px,calc(50% - 320px)) calc(var(--b) + 28px);border-radius:36px 36px 0 0;gap:20px}.verf button{width:min(64px,100%);height:auto;aspect-ratio:1}.verf{gap:14px}
-.filmtekst{padding:32px max(28px,calc(50% - 300px)) calc(var(--b) + 28px)}
 .spelkop{width:min(100% - 48px,620px);margin-inline:auto}
 }
 @media(min-width:700px) and (min-height:600px) and (max-aspect-ratio:999/1000){
@@ -543,9 +536,8 @@ html.geluiduit :is(.kt,.leeskaart) .rond{--s:40px;background:var(--vlak);color:v
 .verf{grid-template-columns:repeat(4,1fr);gap:16px}.verf button{width:min(76px,100%);height:auto;aspect-ratio:1}.kleding{flex-wrap:wrap;justify-content:center;gap:12px}.kleding button{width:min(76px,22%);height:68px}
 @media(max-height:700px){.verf{grid-template-columns:repeat(6,1fr);gap:12px}.verfbak{gap:16px;padding-block:22px}}
 /* film */
-#uitleg{max-width:none;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(300px,38vw,520px)}
-.filmbeeld{grid-area:1/1;margin-right:-30px}.filmbeeld>svg{left:0}.filmtop{left:calc(var(--l) + 24px);right:54px;top:calc(var(--t) + 18px)}
-.filmtekst{margin:0;border-radius:32px 0 0 32px;padding:24px calc(var(--r) + 34px) calc(var(--b) + 24px) 34px;min-height:0;gap:20px;overflow-y:auto}
+
+.filmtop{left:calc(var(--l) + 24px);right:calc(var(--r) + 24px);top:calc(var(--t) + 18px)}
 /* spelletjes: uitleg links, speelveld rechts */
 #game{max-width:none}.spelvlak{display:grid;grid-template:auto minmax(0,1fr)/calc(clamp(240px,31vw,400px) + var(--l)) minmax(0,1fr)}
 .achter svg{width:100%}.spelvlak header{grid-area:1/1;padding:calc(var(--t) + 18px) 0 0 calc(var(--l) + 20px)}.spelkop{grid-area:2/1;align-self:start;max-height:calc(100% - 28px);margin:16px 0 0 calc(var(--l) + 20px);padding:22px}.spelkop .doe{flex-direction:column;text-align:center;gap:10px}.doe .pic{width:84px}
@@ -698,6 +690,10 @@ html.groot .sp>.beeld,html.groot .kl>.beeld{height:calc(var(--t) + 94px)}html.gr
 .kl .raadsel:has(.tip) .twee.ruim{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:none}.kl .raadsel:has(.tip) .twee.ruim button{grid-column:auto!important;padding:7px}.sleutel{gap:7px}.sleutel button{min-height:44px}.raadsel:has(.tip){gap:8px}.s .raadsel:has(.tip) .gat,.s.kl .raadsel:has(.tip) .gat{width:min(36%,calc(var(--vh)*100 - var(--b) - 11rem));margin:16px 14px 16px 8px}.raadsel .tip{padding:9px;gap:6px}.raadsel .tip .drie{grid-template-columns:repeat(3,minmax(0,58px))}}
 /* het begin: vier speurtochten passen, en de zon staat niet achter de muziekknop */
 .start1 .tkaart{min-height:78px}@media(max-width:699px) and (max-aspect-ratio:999/1000){.start1:not(.leeg0) .huis .zon{translate:47px 62px}}
-/* de korte film */
-.duik{transform-box:fill-box;transform-origin:50% 100%}@media(prefers-reduced-motion:no-preference){.duik{animation:duik 1.1s cubic-bezier(.5,0,.7,1) both}@keyframes duik{0%{transform:translate(-120px,-130px) rotate(-14deg) scale(.7)}55%{transform:translate(-20px,-150px) rotate(8deg)}100%{transform:none}}}
-.slot .filmtekst{gap:8px}.slot .filmtekst .link{justify-self:center}
+/* de openingsfilm: het beeld vult het scherm, met één kaart eronder */
+#uitleg{background:#14113D;max-width:none}.opening{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}#uitleg .filmtop{z-index:1}#uitleg .filmtop .over{margin-left:auto}
+.filmkaart{position:absolute;z-index:1;left:16px;right:16px;bottom:calc(var(--b) + 16px);max-width:460px;margin:auto;background:#fff;border-radius:26px;padding:17px 20px;display:grid;gap:12px;text-align:center;box-shadow:0 6px 22px rgba(35,24,21,.28)}.filmkaart.weg{opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .22s,transform .22s}
+.filmkaart p{font:800 var(--m3)/1.28 Figtree,sans-serif;text-wrap:balance}.filmkaart .knop,.filmkaart .link{display:none}.slot .filmkaart .knop{display:flex;min-height:64px;font-size:var(--m3)}.slot .filmkaart .link{display:block;justify-self:center;min-height:44px;margin:-4px 0 -8px}.laatst .filmkaart p{font-size:var(--m4)}#uitleg.slot .filmtop .over{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){.filmkaart.op{animation:kaartop .42s cubic-bezier(.3,1.5,.5,1) both}@keyframes kaartop{from{transform:translateY(40px) scale(.94);opacity:0}}.slot .filmkaart .knop{animation:kaartop .4s cubic-bezier(.3,1.5,.5,1) both,wenk2 .7s ease-in-out 1.6s 8 alternate}@keyframes wenk2{to{transform:scale(1.035)}}}
+@media(min-width:560px) and (max-height:559px) and (min-aspect-ratio:1/1){.filmkaart{width:max-content;max-width:calc(100% - 32px);padding:11px 20px;bottom:calc(var(--b) + 10px)}.slot .filmkaart{grid-template-columns:auto auto auto;align-items:center;gap:18px}.slot .filmkaart .knop{min-height:52px;font-size:var(--m2);padding-inline:28px}.slot .filmkaart .link{margin:0}.laatst .filmkaart p{font-size:var(--m3)}}
+@media(max-height:620px) and (max-width:559px){.filmkaart{padding:12px 16px;gap:8px}.slot .filmkaart .knop{min-height:54px}}

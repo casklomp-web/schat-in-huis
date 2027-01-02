@@ -3,7 +3,7 @@
 const V = 'schat-25';
 const STEM = 'schat-stem-2'; // ingesproken teksten; verhoog dit als er opnieuw is opgenomen, anders blijft de oude opname op de telefoon staan
 const MUZ = 'schat-muziek-3'; // de opgenomen muziek; verhoog dit als een stuk opnieuw is gemaakt
-const F = ['index.html', 'app.css', 'app.js', 'teksten.js', 'tekeningen.js', 'themas.js', 'figuren.js', 'film.js', 'spelletjes.js', 'verhaal.js', 'muziek.js', 'print.html', 'print.js', 'oog.js', 'oog-data.js', 'manifest.json', 'img/logo.svg', 'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png', 'fonts/bowlby-one.woff2', 'fonts/figtree.woff2'];
+const F = ['index.html', 'app.css', 'app.js', 'teksten.js', 'tekeningen.js', 'themas.js', 'figuren.js', 'film.js', 'opening.js', 'spelletjes.js', 'verhaal.js', 'muziek.js', 'print.html', 'print.js', 'oog.js', 'oog-data.js', 'manifest.json', 'img/logo.svg', 'img/icon-180.png', 'img/icon-192.png', 'img/icon-512.png', 'fonts/bowlby-one.woff2', 'fonts/figtree.woff2'];
 const N = V.slice(6), pak = (c, u) => c.match(u, { ignoreSearch: true });
 // Alles of niets: pas als alle bestanden van deze versie binnen zijn, telt hij mee. Zo kan niemand een half nieuwe, half oude app krijgen.
 self.addEventListener('install', e => e.waitUntil((async () => {

@@ -26,7 +26,7 @@ function opstel(ctx) {
   return zaal = { grens, hard, duik, praat, ruimte, fx, fxStand, fxPraat, stem: knopje(1.1, grens) };
 }
 // Zachter terwijl er iemand praat, met extra ruimte rond de klinkers en medeklinkers.
-const zacht = aan => { if (zaal) { naar(zaal.praat.gain, aan ? .27 : 1, aan ? .05 : .25); naar(zaal.ruimte.gain, aan ? -4 : 0, .1); naar(zaal.fxPraat.gain, aan ? .42 : 1, aan ? .04 : .25); } };
+const zacht = aan => { if (zaal) { naar(zaal.praat.gain, aan ? nu && nu.stuk === 'film' ? .46 : .27 : 1, aan ? .05 : .25); naar(zaal.ruimte.gain, aan ? -4 : 0, .1); naar(zaal.fxPraat.gain, aan ? .42 : 1, aan ? .04 : .25); } };
 const zetStand = n => { stand = n; if (zaal) { naar(zaal.hard.gain, HARD[n], .1); naar(zaal.fxStand.gain, HARD[n], .05); } };
 // De muziek duikt even weg onder een geluidje (sidechain). De diepste duik wint, een kleinere breekt hem niet af.
 let duikTot = 0, duikV = 1;
