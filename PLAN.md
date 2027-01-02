@@ -15,6 +15,11 @@
 - Bij een nieuwe speurtocht staan de namen van eerdere kinderen klaar (eerder), en foto's van dezelfde plek kunnen opnieuw gebruikt worden (oudeFoto).
 - Rijen bij Ouders en Tips: één regel uitleg en een plaatje uit PIC dat zegt wat erachter zit.
 
+## De openingsfilm (sinds schat-25)
+- Voor de ouder en kort: drie scènes, samen elf seconden. Niet langer maken.
+- De muziek is muziek/kort.mp3 en valt precies op het beeld.
+- De zinnen f-a, f-b en f-c moeten nog worden ingesproken. Zet daarna FILM_KLAAR in app.js op true. De oude zinnen f-0 tot en met f-6 doen niet meer mee.
+
 ## Link vanaf de website (sinds schat-23)
 - `?speel=voorbeeld` opent meteen het voorbeeld, zonder film. Een speurtocht die bezig is, gaat voor.
 - `?thema=<id>` opent een nieuwe speurtocht in dat thema.

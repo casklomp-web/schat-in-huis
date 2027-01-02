@@ -698,3 +698,6 @@ html.groot .sp>.beeld,html.groot .kl>.beeld{height:calc(var(--t) + 94px)}html.gr
 .kl .raadsel:has(.tip) .twee.ruim{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:none}.kl .raadsel:has(.tip) .twee.ruim button{grid-column:auto!important;padding:7px}.sleutel{gap:7px}.sleutel button{min-height:44px}.raadsel:has(.tip){gap:8px}.s .raadsel:has(.tip) .gat,.s.kl .raadsel:has(.tip) .gat{width:min(36%,calc(var(--vh)*100 - var(--b) - 11rem));margin:16px 14px 16px 8px}.raadsel .tip{padding:9px;gap:6px}.raadsel .tip .drie{grid-template-columns:repeat(3,minmax(0,58px))}}
 /* het begin: vier speurtochten passen, en de zon staat niet achter de muziekknop */
 .start1 .tkaart{min-height:78px}@media(max-width:699px) and (max-aspect-ratio:999/1000){.start1:not(.leeg0) .huis .zon{translate:47px 62px}}
+/* de korte film */
+.duik{transform-box:fill-box;transform-origin:50% 100%}@media(prefers-reduced-motion:no-preference){.duik{animation:duik 1.1s cubic-bezier(.5,0,.7,1) both}@keyframes duik{0%{transform:translate(-120px,-130px) rotate(-14deg) scale(.7)}55%{transform:translate(-20px,-150px) rotate(8deg)}100%{transform:none}}}
+.slot .filmtekst{gap:8px}.slot .filmtekst .link{justify-self:center}

@@ -39,7 +39,7 @@ function haal(n) {
   if (pot.has(n)) { const p = pot.get(n); pot.delete(n); pot.set(n, p); return p; }
   const p = fetch(`muziek/${n}.mp3`).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).then(b => new Promise((ok, nee) => { const q = ac.decodeAudioData(b, ok, nee); if (q && q.catch) q.catch(() => {}); }));
   p.catch(() => pot.delete(n)); pot.set(n, p);
-  const groot = [...pot.keys()].filter(x => STUK[x] > 20 && x !== 'begin' || x === 'film'); if (groot.length > 2) pot.delete(groot[0]); // de oudste eruit
+  const groot = [...pot.keys()].filter(x => STUK[x] > 20 && x !== 'begin' || x === 'kort'); if (groot.length > 2) pot.delete(groot[0]); // de oudste eruit
   return p;
 }
 const LAAG = { vol: 1.25, druk: 1.1, rustig: .62 }, sterkte = p => LAAG[p.laag] * (1 + .1 * p.sp), helder = p => p.laag === 'rustig' ? 5200 : 16000;
@@ -73,13 +73,13 @@ function film(ctx, plek) {
   const zet = p => { const t = ac.currentTime + .02, van = plek(); if (van == null || van >= p.b.duration - .1) return; const oud = p.bron.splice(0); oud.forEach(x => { try { x.s.stop(t + .25); } catch (e) {} }); if (p.uit) { const u = p.uit; naar(u.gain, 0, .03); setTimeout(() => u.disconnect(), 400); } uitgang(p); start(p, t, van); p.uit.gain.setValueAtTime(0, t); p.uit.gain.linearRampToValueAtTime(1.3, t + (van < .2 ? .01 : .08)); p.nul = t - van; };
   if (nu && nu.stuk === 'film') { const p = nu; if (p.b && plek() != null && Math.abs(ac.currentTime - p.nul - plek()) > .12) zet(p); return; }
   const oud = nu, p = nu = { k: 'film', m: {}, stuk: 'film', sp: 0, laag: 'vol', bron: [] }; if (oud) weg(oud, .15);
-  haal('film').then(b => { if (nu !== p) return; p.b = b; zet(p); }).catch(() => { if (nu === p) nu = null; });
+  haal('kort').then(b => { if (nu !== p) return; p.b = b; zet(p); }).catch(() => { if (nu === p) nu = null; });
 }
 function weg(p, t = .14) { if (!p.b) return; if (!p.klaar) { onthoud(p); naar(p.uit.gain, 0, t); } setTimeout(() => stilte(p), Math.max(300, t * 7000)); }
 function stop(t) { clearInterval(klok); klok = 0; if (nu) { const p = nu; nu = null; weg(p, t); } }
 const klinkt = () => !!(nu && nu.b && !nu.klaar && ac.state === 'running');
 // Haalt alles rustig op de achtergrond binnen, zodat de muziek ook zonder internet werkt.
-async function bewaar() { if (!('caches' in window) || (navigator.connection || {}).saveData || (await (await caches.open('schat-muziek-3')).keys()).length > 11) return; for (const n of [...Object.keys(STUK), 'film', 'gevonden', 'feest', 'geluidjes']) { try { await fetch(`muziek/${n}.mp3`); } catch (e) { return; } await new Promise(ok => setTimeout(ok, 400)); } }
+async function bewaar() { if (!('caches' in window) || (navigator.connection || {}).saveData || (await (await caches.open('schat-muziek-3')).keys()).length > 11) return; for (const n of [...Object.keys(STUK), 'kort', 'gevonden', 'feest', 'geluidjes']) { try { await fetch(`muziek/${n}.mp3`); } catch (e) { return; } await new Promise(ok => setTimeout(ok, 400)); } }
 
 /* ---------- 4 geluidjes ---------- */
 let toer = 0;

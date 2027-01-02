@@ -521,7 +521,7 @@ const S = {
   },
   album() { const t = tocht(st.id); return album(t, t.album, t.datum ? `<p class="zeg">${datum(t.datum)}</p>` : '', t.datum ? 'naarkamer' : 'naartocht', 'Het album van ' + esc(t.naam)); },
   ouders() {
-    return scherm('20%', thema('dino').wereld(0), `<div class="ophoog">${figuurSvg('dino', 'blij')}</div>`, `<h1>Voor ouders</h1><div class="oblokken">${blok('uitleg', PIC.film, 'Zo werkt het', 'Filmpje van een halve minuut')}${blok('open', PIC.loep, 'Speel een voorbeeld', 'Hier is elke foto goed', 'data-id="voorbeeld"')}${blok('tips', PIC.lamp, 'Ideeën en tips', 'Voor de schat en een feestje')}${blok('beheer', PIC.kaart, 'Jullie speurtochten', 'Wijzigen of weggooien')}${blok('instellingen', PIC.tandwiel, 'Instellingen', 'Stem, muziek en letters')}${blok('deel', PIC.stuur, 'Deel de app', 'Voor andere ouders')}</div>`, tabs('ouders'), 'oud1');
+    return scherm('20%', thema('dino').wereld(0), `<div class="ophoog">${figuurSvg('dino', 'blij')}</div>`, `<h1>Voor ouders</h1><div class="oblokken">${blok('uitleg', PIC.film, 'Zo werkt het', 'Filmpje van tien seconden')}${blok('open', PIC.loep, 'Speel een voorbeeld', 'Hier is elke foto goed', 'data-id="voorbeeld"')}${blok('tips', PIC.lamp, 'Ideeën en tips', 'Voor de schat en een feestje')}${blok('beheer', PIC.kaart, 'Jullie speurtochten', 'Wijzigen of weggooien')}${blok('instellingen', PIC.tandwiel, 'Instellingen', 'Stem, muziek en letters')}${blok('deel', PIC.stuur, 'Deel de app', 'Voor andere ouders')}</div>`, tabs('ouders'), 'oud1');
   },
   tips() {
     return scherm('20%', thema('ruimte').wereld(0), terugknop('naarouders') + `<div class="ophoog">${figuurSvg('ruimte', 'blij')}</div>`, `<h1>Ideeën en tips</h1><div class="oblokken">${blok('hulpspel', PIC.boei, 'Zit een kind vast?', 'Zo zie je het antwoord')}${blok('schatidee', PIC.kist, 'Wat leg je in de schat?', 'Van taart tot tegoedbon')}${blok('feestje', PIC.ballon, 'Kinderfeestje', 'Met een groep, zonder ruzie')}${heeftTuin() ? blok('tuintips', icoon('boom'), 'Spelen in de tuin', 'Veilig, in zon en regen') : ''}${blok('leeftijden', PIC.leeftijd, 'Welke leeftijd?', 'Van 4 tot en met 10 jaar')}${blok('verkleedtips', PIC.kroon, 'Verkleden', 'Met spullen uit huis')}${blok('printen', PIC.printer, 'Om te printen', 'Maskers en kleurplaten')}</div><a class="balk" href="tips/">Meer tips op de website${I.verder}</a>`, '', 'oud1 tip1');
@@ -570,10 +570,11 @@ function album(t, s, tekst, a, kop) {
 
 /* ---------- de openingsfilm ---------- */
 const uitleg = $('uitleg'), game = $('game');
-const zacht = (r, i) => { if (st.geluid && ac && ac.state === 'running') { if (NIEUW_KLAAR) zeg(['f-' + i], .1); } }; // pas muziek als er al getikt is, eerder mag niet van de telefoon
+const FILM_KLAAR = false; // op true zodra f-a, f-b en f-c zijn ingesproken, door de vrouw en de man
+const zacht = (r, i) => { if (st.geluid && ac && ac.state === 'running') { if (FILM_KLAAR) zeg(['f-' + 'abc'[i]], .1); } }; // pas muziek als er al getikt is, eerder mag niet van de telefoon
 // De kamers veren één keer op, zodat je ziet dat het knoppen zijn.
 const welkom = () => { nieuwBericht(); const th = app.querySelector('.thuis'); if (th) { th.classList.remove('welkom'); void th.offsetWidth; th.classList.add('welkom'); } };
-function toonUitleg() { uitleg.hidden = false; app.inert = true; Film.speel({ el: uitleg, noten: zacht, muziek: f => { filmT = f; hoor(); }, noot: nootknop, overslaan: st.film !== 'aan', klaar: weg => { nuWissel(); st.film = weg ? 'uit' : 'aan'; stil(); uitleg.hidden = true; app.inert = false; bewaar(); app.focus({ preventScroll: true }); hoor(); welkom(); } }); }
+function toonUitleg() { uitleg.hidden = false; app.inert = true; Film.speel({ el: uitleg, noten: zacht, muziek: f => { filmT = f; hoor(); }, noot: nootknop, klaar: () => { nuWissel(); if (st.film !== 'aan') st.film = 'uit'; stil(); uitleg.hidden = true; app.inert = false; bewaar(); app.focus({ preventScroll: true }); hoor(); welkom(); } }); }
 
 /* ---------- atelier: kleuren en verkleden ---------- */
 const VERF = ['#E8412A', '#F08A24', '#FFC629', '#86C06A', '#2C6E2F', '#5BB8F0', '#1F4E9C', '#B57BE0', '#FF8FC4', '#8A4B22', '#231815', '#FFFFFF'], VERFNAAM = ['rood', 'oranje', 'geel', 'lichtgroen', 'groen', 'lichtblauw', 'blauw', 'paars', 'roze', 'bruin', 'zwart', 'wit'];
