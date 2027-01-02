@@ -9,6 +9,12 @@
 - Een speurtocht maken gaat met één vraag per scherm: wie, oud, waar, tuin, thema, route (stappen in app.js).
 - Zet geen nieuwe knoppen op het begin. Extra's horen bij Kinderhoek of Ouders.
 - t.ligt houdt bij of de schat er ligt: 0 is nog verstoppen, 1 is klaar.
+## Sinds schat-24
+- Alles moet passen zonder schuiven op 375x667 en groter, ook met de hulp van Hint erbij. Meet dat na elke wijziging aan een raadsel.
+- Past iets toch niet, dan maakt rafel() in app.js een zachte onderrand.
+- Bij een nieuwe speurtocht staan de namen van eerdere kinderen klaar (eerder), en foto's van dezelfde plek kunnen opnieuw gebruikt worden (oudeFoto).
+- Rijen bij Ouders en Tips: één regel uitleg en een plaatje uit PIC dat zegt wat erachter zit.
+
 ## Link vanaf de website (sinds schat-23)
 - `?speel=voorbeeld` opent meteen het voorbeeld, zonder film. Een speurtocht die bezig is, gaat voor.
 - `?thema=<id>` opent een nieuwe speurtocht in dat thema.
